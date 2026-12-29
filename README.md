@@ -8,6 +8,8 @@ Unofficial fan mod for **Super Battle Golf** (PC, Steam). It adds **local split 
 >
 > Free, and it must stay free. Not affiliated with or endorsed by the developers of Super Battle Golf.
 
+> **Early version: this mod has had very little testing.** Expect bugs. Found one, or have an idea? [Open an issue](../../issues/new). Suggestions are very welcome, in English or Portuguese.
+
 ## Install
 
 1. Install Super Battle Golf from Steam and close the game.
@@ -59,6 +61,8 @@ The code is open and changes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
 Mod de fã, não oficial, para o **Super Battle Golf** (PC, Steam): **tela dividida para até 8 jogadores** no mesmo PC, com tela de entrada, votação de mapas e bots.
 
 > **É preciso ter uma cópia original do Super Battle Golf na Steam.** Isto não é o jogo: é um executável do Windows (`.exe`) que instala o mod no jogo da Steam que já está no seu PC.
+
+> **Versão inicial: este mod foi pouco testado.** Pode ter erros. Achou um problema ou tem uma ideia? [Abra uma sugestão aqui](../../issues/new). Pode escrever em português.
 
 ## Instalar
 
