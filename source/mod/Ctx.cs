@@ -130,7 +130,7 @@ namespace SbgSeats{
     queue.Dequeue();if(!m.B||!m.B.netIdentity||S[m.Seat]==null)continue;int p=EnterSeat(m.Seat);
     try{using(var r=NetworkReaderPool.Get(new ArraySegment<byte>(m.Data)))m.B.netIdentity.HandleRemoteCall(m.B.ComponentIndex,m.Hash,Mirror.RemoteCalls.RemoteCallType.ClientRpc,r,null);}catch(Exception e){Once("aviso direto: "+e);}finally{Exit(p);}}}
   public static bool CursorInSeat(){return Seat!=0;}
-  public static string Name(string n){if(!On||n==null)return n;int k,i=n.LastIndexOf(' ');if(i<0||!int.TryParse(n.Substring(i+1),out k)||k<1||k>8)return n;return (k>1&&S[k-1]!=null&&S[k-1].Bot?"Bot ":"Jogador ")+k;}
+  public static string Name(string n){if(!On||n==null)return n;int k,i=n.LastIndexOf(' ');if(i<0||!int.TryParse(n.Substring(i+1),out k)||k<1||k>8)return n;return (k>1&&S[k-1]!=null&&S[k-1].Bot?"Bot ":T("Jogador ","Player "))+k;}
   // eventos "do jogador local" so chegam as telas dele
   static readonly Dictionary<Delegate,Delegate[]> filt=new Dictionary<Delegate,Delegate[]>(new Ref2());
   sealed class Ref2:IEqualityComparer<Delegate>{public bool Equals(Delegate a,Delegate b){return ReferenceEquals(a,b);}public int GetHashCode(Delegate o){return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o);}}

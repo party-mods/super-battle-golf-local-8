@@ -15,7 +15,7 @@ Unofficial fan mod for **Super Battle Golf** (PC, Steam). It adds **local split 
 1. Install Super Battle Golf from Steam and close the game.
 2. Download `SuperBattleGolf-Local8-Installer.exe` from **[Releases](../../releases/latest)** and run it.
 3. Check the game folder and click **Install**.
-4. Start the game and click **LOCAL GAME** in the main menu.
+4. Start the game and click **Local game** in the main menu.
 
 No game file is changed: the mod patches the code in memory when the game starts. To remove it, run the installer again and click **Uninstall**. It uses [BepInEx](https://github.com/BepInEx/BepInEx); if you already have BepInEx 5, your copy and your other mods are kept.
 
@@ -27,8 +27,9 @@ Windows may show a blue "unknown publisher" warning because the file is not sign
 - **Same rules for everyone.** Each player has their own camera, HUD, items, physics and score, like player 1.
 - **Join screen:** press A to join, LB/RB to add bots.
 - **Map voting:** vote for the area, then for the difficulty (easy, medium, hard or mixed). The maps are drawn at random. Choose 1, 3, 5 or 9 maps.
-- **Bots** that follow the course, pick up item boxes, use items and finish the hole. They fill empty seats and don't take up a screen.
-- **Match details:** player colours, race position and standings on screen.
+- **Bots (beta, still being tested)** that fill empty seats without taking up a screen. They plan their shots, pick up item boxes, use items and finish holes, but they still make odd moves, and when they get stuck they may be moved to their ball.
+- **Match details:** player colours, race position and standings on screen. Each player gets a different look, picked from the cosmetics you already own.
+- **Final standings:** a podium screen at the end of the match.
 - **English and Portuguese.** Portuguese if the game is in Portuguese, English for any other language.
 
 ## Controls on the join screen
@@ -45,8 +46,8 @@ Windows may show a blue "unknown publisher" warning because the file is not sign
 
 - **Local play only.** The mod refuses online rooms. Uninstall it before playing online.
 - Achievements and credits only count for player 1.
-- Splitting the screen is heavy. With 2 or more screens the mod lowers the render resolution, and with 3 or more it turns shadows off.
-- Tested so far with 2 controllers and 6 bots, at around 26 to 31 FPS on the test PC. More people at once still needs testing, so reports are welcome.
+- Splitting the screen is heavy. With 2 or more screens the mod lowers the render resolution, and with 3 or more it also cuts shadows and distant detail.
+- Real players tested so far: 2 controllers and 6 bots. 4 and 8 screens were only tested with automatic players, on a laptop: about 25 to 30 FPS with 4 screens and 13 to 19 FPS with 8, before the latest speed work. More people at once still needs testing, so reports are welcome.
 - A game update can break the mod until it is updated.
 - If something breaks, open an issue and attach `BepInEx/Local8.log` from the game folder.
 
@@ -69,7 +70,7 @@ Mod de fã, não oficial, para o **Super Battle Golf** (PC, Steam): **tela divid
 1. Instale o Super Battle Golf pela Steam e feche o jogo.
 2. Baixe `SuperBattleGolf-Local8-Installer.exe` em **[Releases](../../releases/latest)** e abra.
 3. Confira a pasta do jogo e clique em **Instalar**.
-4. Abra o jogo e clique em **JOGO LOCAL** no menu.
+4. Abra o jogo e clique em **Jogo local** no menu.
 
 Nenhum arquivo do jogo é alterado. Para tirar, abra o instalador de novo e clique em **Remover o mod**. Se o Windows avisar que o editor é desconhecido: *Mais informações > Executar assim mesmo*.
 
@@ -78,11 +79,12 @@ Nenhum arquivo do jogo é alterado. Para tirar, abra o instalador de novo e cliq
 - **Até 8 jogadores em tela dividida**, com controles. Um deles pode usar teclado e mouse.
 - **Mesmas regras para todos:** cada um com câmera, HUD, itens, física e pontuação como os do jogador 1.
 - **Votação de mapas:** primeiro a área, depois a dificuldade. Os mapas são sorteados. Dá para jogar 1, 3, 5 ou 9.
-- **Bots** que seguem o mapa, pegam caixas, usam itens e terminam o buraco, sem ocupar uma tela.
+- **Bots (ainda em teste)** que completam as vagas sem ocupar uma tela. Eles calculam a tacada, pegam caixas, usam itens e terminam o buraco, mas ainda fazem jogadas estranhas e, quando ficam presos, podem ser levados até a bola.
+- **Classificação final:** uma tela com pódio no fim da partida.
 
 ## Bom saber
 
 - **Só para jogo local.** Remova o mod antes de jogar online.
 - Conquistas e créditos contam só para o jogador 1.
-- Testado até agora com 2 controles e 6 bots. Com mais pessoas ao mesmo tempo ainda falta testar.
+- Com pessoas de verdade, testado até agora com 2 controles e 6 bots. 4 e 8 telas só foram testadas com jogadores automáticos, num notebook: cerca de 25 a 30 FPS com 4 telas e 13 a 19 com 8, antes das últimas melhorias de desempenho. Com mais pessoas ao mesmo tempo ainda falta testar.
 - Se algo quebrar, abra uma issue e anexe `BepInEx/Local8.log`, da pasta do jogo. Pode escrever em português.

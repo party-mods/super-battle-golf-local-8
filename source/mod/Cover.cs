@@ -8,7 +8,7 @@ namespace SbgSeats{
    var b=(RectTransform)new GameObject("fundo",typeof(RectTransform)).transform;b.SetParent(root.transform,false);b.anchorMin=Vector2.zero;b.anchorMax=Vector2.one;b.offsetMin=b.offsetMax=Vector2.zero;Lobby.Fill(b,new Color(.05f,.14f,.24f,1));
    var c=(RectTransform)new GameObject("meio",typeof(RectTransform)).transform;c.SetParent(root.transform,false);c.anchorMin=c.anchorMax=c.pivot=new Vector2(.5f,.5f);c.sizeDelta=new Vector2(1920,1080);
    var h=holes!=null&&holes.Length>0?holes[0]:null;Sprite s=h?Vote.Shot(h):null;if(s){var f=Lobby.Box("moldura",c,510,170,900,640);Lobby.Skin(Lobby.Fill(f,Color.white));Lobby.Fill(Lobby.Box("foto",f,18,18,864,604),Color.white).sprite=s;}
-   Lobby.Txt(c,h?Vote.Name(h):Ctx.T("JOGO LOCAL","LOCAL GAME"),110,830,1700,100,68,Color.white,TextAlignmentOptions.Center);dots=Lobby.Txt(c,Ctx.T("Carregando","Loading"),110,930,1700,60,36,new Color(1,.86f,.35f),TextAlignmentOptions.Center);}
+   Lobby.Txt(c,h?Vote.Name(h):Ctx.T("Jogo local","Local game"),110,830,1700,100,68,Color.white,TextAlignmentOptions.Center);dots=Lobby.Txt(c,Ctx.T("Carregando","Loading"),110,930,1700,60,36,new Color(1,.86f,.35f),TextAlignmentOptions.Center);}
   public static void Hide(){if(root)Object.Destroy(root);root=null;}
   public static void Tick(){if(!root)return;float t=Time.unscaledTime-at;dots.text=Ctx.T("Carregando","Loading")+new string('.',(int)(t*2)%4);
    bool map=Mirror.NetworkServer.active&&!SingletonBehaviour<MainMenu>.HasInstance&&!SingletonBehaviour<DrivingRangeManager>.HasInstance&&CourseManager.MatchState>=MatchState.HoleOverview;

@@ -1,29 +1,51 @@
-using System;using System.Collections.Generic;using UnityEngine;
+using System;using System.Collections.Generic;using System.Diagnostics;using UnityEngine;
 namespace SbgSeats{
- // Mapa andavel da fase: relevo, agua/lava, limites e lugares onde algum bot ja caiu
+ // Caminho pelo que o personagem pisa de verdade: terreno, pontes, pisos e paredes. A busca e dividida em varios quadros.
  public static class Nav{
-  const float C=4;static readonly Dictionary<long,float> h=new Dictionary<long,float>();static readonly List<Vector3> bad=new List<Vector3>();static int frame=-1;
-  public static void Clear(){h.Clear();bad.Clear();}
-  public static void Bad(Vector3 p){foreach(var b in bad)if((b-p).sqrMagnitude<16)return;if(bad.Count<80)bad.Add(p);}
-  static long K(int x,int z){return ((long)x<<32)|(uint)z;}
-  // altura do chao, ou NaN quando nao da para pisar
-  static float H(int x,int z){float v;long k=K(x,z);if(h.TryGetValue(k,out v))return v;var p=new Vector3(x*C,0,z*C);
-   try{v=TerrainManager.GetWorldHeightAtPoint(p,false,true);p.y=v;if(v<MainOutOfBoundsHazard.Height+.35f||!BoundsManager.IsPointInLevelBoundsImmediate(p+Vector3.up))v=float.NaN;}catch{v=float.NaN;}
-   h[k]=v;return v;}
-  public static bool Safe(Vector3 p){int x=Mathf.RoundToInt(p.x/C),z=Mathf.RoundToInt(p.z/C);if(float.IsNaN(H(x,z)))return false;foreach(var b in bad)if((b-p).sqrMagnitude<25&&Mathf.Abs(b.x-p.x)<5)return false;return true;}
-  static float Pen(int x,int z){float s=0;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)if((i|j)!=0&&float.IsNaN(H(x+i,z+j)))s+=.35f;foreach(var b in bad){float dx=b.x-x*C,dz=b.z-z*C;if(dx*dx+dz*dz<36)s+=8;}return s;}
-  struct N{public float F;public int X,Z;}
-  static void Push(List<N> q,N n){q.Add(n);int i=q.Count-1;while(i>0){int p=(i-1)/2;if(q[p].F<=q[i].F)break;var t=q[p];q[p]=q[i];q[i]=t;i=p;}}
-  static N Pop(List<N> q){var r=q[0];int l=q.Count-1;q[0]=q[l];q.RemoveAt(l);int i=0;while(true){int a=i*2+1;if(a>=l)break;if(a+1<l&&q[a+1].F<q[a].F)a++;if(q[i].F<=q[a].F)break;var t=q[i];q[i]=q[a];q[a]=t;i=a;}return r;}
+  public const float C=2.4f;static readonly Dictionary<long,float> ground=new Dictionary<long,float>();static readonly Dictionary<long,bool> free=new Dictionary<long,bool>();static readonly Dictionary<long,byte>[] edge={new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>()};static readonly List<Vector3> bad=new List<Vector3>();
+  static readonly Stopwatch sw=new Stopwatch();static int frame=-1;static int Mask{get{return GameManager.LayerSettings.PlayerGroundableMask;}}
+  public static void Clear(){ground.Clear();free.Clear();bad.Clear();foreach(var e in edge)e.Clear();}
+  public static void Bad(Vector3 p){foreach(var b in bad)if((b-p).sqrMagnitude<6)return;if(bad.Count<120)bad.Add(p);}
+  static float BadCost(Vector3 p){float s=0;foreach(var b in bad){float d=(b-p).sqrMagnitude;if(d<20)s+=6;}return s;}
+  public static bool Budget(){if(frame!=Time.frameCount){frame=Time.frameCount;sw.Reset();}return sw.Elapsed.TotalMilliseconds<5;}
+  static long K(int x,int z,int l){return ((long)(x&0x1FFFFF)<<42)|((long)(z&0x1FFFFF)<<21)|(uint)(l&0x1FFFFF);}
+  static bool Ok(Vector3 p){return p.y>MainOutOfBoundsHazard.Height+.3f&&BoundsManager.IsPointInLevelBoundsImmediate(p+Vector3.up*.5f);}
+  static float Down(float x,float z,float top,float len){RaycastHit h;if(!Physics.Raycast(new Vector3(x,top,z),Vector3.down,out h,len,Mask,QueryTriggerInteraction.Ignore)||h.normal.y<.62f||h.collider.GetComponentInParent<PlayerInfo>())return float.NaN;return Ok(h.point)?h.point.y:float.NaN;}
+  // piso da celula, chegando de um piso na altura "from"
+  static float Floor(int x,int z,float from){long k=K(x,z,Mathf.RoundToInt(from/1.5f));float v;if(ground.TryGetValue(k,out v))return v;v=Down(x*C,z*C,from+2.7f,13);ground[k]=v;return v;}
+  static bool Free(int x,int z,float y){long k=K(x,z,Mathf.RoundToInt(y*2));bool v;if(free.TryGetValue(k,out v))return v;var p=new Vector3(x*C,y,z*C);v=!Physics.CheckCapsule(p+Vector3.up*.95f,p+Vector3.up*1.45f,.32f,Mask,QueryTriggerInteraction.Ignore);free[k]=v;return v;}
+  public static bool Height(Vector3 p,out float y){y=Down(p.x,p.z,p.y+6,90);return !float.IsNaN(y);}
+  public static bool Safe(Vector3 p){float y=Down(p.x,p.z,p.y+60,160);return !float.IsNaN(y)&&y<p.y+16;}
+  // lugar para ficar em pe ao lado de um ponto, na mesma altura dele
+  public static bool Beside(Vector3 b,Vector3 from,out Vector3 r){r=b;float best=1e9f;for(int i=0;i<12;i++){var p=b+Quaternion.Euler(0,i*30,0)*Vector3.forward*1.3f;float y=Down(p.x,p.z,b.y+1.2f,2.4f);if(float.IsNaN(y))continue;var q=new Vector3(p.x,y,p.z);if(Physics.CheckCapsule(q+Vector3.up*.6f,q+Vector3.up*1.45f,.3f,Mask,QueryTriggerInteraction.Ignore))continue;float d=(q-from).sqrMagnitude;if(d<best){best=d;r=q;}}return best<1e8f;}
+  // tem chao firme logo a frente? (agua, lava e abismo nao contam)
+  public static bool Ahead(Vector3 p,Vector3 d,float l){var q=p+d*l;return !float.IsNaN(Down(q.x,q.z,p.y+2.2f,12));}
+  // cabe uma pessoa em pe aqui, na altura da bola?
+  public static bool Stand(Vector3 p,float y,out Vector3 r){r=p;float g=Down(p.x,p.z,y+1.4f,2.8f);if(float.IsNaN(g))return false;r.y=g;return !Physics.CheckCapsule(r+Vector3.up*.6f,r+Vector3.up*1.4f,.3f,Mask,QueryTriggerInteraction.Ignore);}
   static readonly int[] DX={1,-1,0,0,1,1,-1,-1},DZ={0,0,1,-1,1,-1,1,-1};
-  public static bool CanPlan{get{return frame!=Time.frameCount;}}
-  public static List<Vector3> Path(Vector3 a,Vector3 b){
-   frame=Time.frameCount;int sx=Mathf.RoundToInt(a.x/C),sz=Mathf.RoundToInt(a.z/C),gx=Mathf.RoundToInt(b.x/C),gz=Mathf.RoundToInt(b.z/C);
-   var g=new Dictionary<long,float>();var from=new Dictionary<long,long>();var done=new HashSet<long>();var q=new List<N>();long s=K(sx,sz),best=s;float bh=1e9f;g[s]=0;Push(q,new N{X=sx,Z=sz});int n=0;
-   while(q.Count>0&&n++<9000){var c=Pop(q);long k=K(c.X,c.Z);if(!done.Add(k))continue;float dx=c.X-gx,dz=c.Z-gz,hd=Mathf.Sqrt(dx*dx+dz*dz);if(hd<bh){bh=hd;best=k;}if(hd<1.1f)break;float h0=H(c.X,c.Z);if(float.IsNaN(h0))h0=a.y;
-    for(int i=0;i<8;i++){int x=c.X+DX[i],z=c.Z+DZ[i];long m=K(x,z);if(done.Contains(m))continue;float h1=H(x,z);if(float.IsNaN(h1))continue;float up=h1-h0;float len=i<4?1:1.414f;if(up>3.4f*len||up<-9)continue;
-     float cost=g[k]+len*(1+Mathf.Max(0,up)*.25f+(up<-4?.8f:0))+Pen(x,z)*.5f;float o;if(g.TryGetValue(m,out o)&&o<=cost)continue;g[m]=cost;from[m]=k;float ex=x-gx,ez=z-gz;Push(q,new N{X=x,Z=z,F=cost+Mathf.Sqrt(ex*ex+ez*ez)*1.02f});}}
-   var r=new List<Vector3>();if(bh<1.6f)r.Add(b);while(best!=s){int x=(int)(best>>32),z=(int)(uint)(best&0xffffffffL);r.Add(new Vector3(x*C,H(x,z),z*C));if(!from.TryGetValue(best,out best))break;}r.Reverse();return r;}
-  public static bool Clear(Vector3 a,Vector3 b){var d=b-a;d.y=0;float l=d.magnitude;int n=Mathf.CeilToInt(l/2.5f);float y=a.y;for(int i=1;i<=n;i++){var p=a+d*((float)i/n);int x=Mathf.RoundToInt(p.x/C),z=Mathf.RoundToInt(p.z/C);float v=H(x,z);if(float.IsNaN(v)||v-y>3||Pen(x,z)>1.2f)return false;y=v;}return true;}
+  struct N{public float F;public long K;}
+  sealed class Node{public int X,Z;public float Y,G;public long From;public bool Done;}
+  public sealed class Search{
+   readonly Vector3 goal;readonly int gx,gz,seed;readonly float limit;readonly long start;readonly Dictionary<long,Node> all=new Dictionary<long,Node>();readonly List<N> q=new List<N>();long best;float bh=1e9f;int n;
+   public bool Done,Whole;public List<Vector3> Path=new List<Vector3>();
+   public Search(Vector3 a,Vector3 b,int bot){goal=b;seed=bot*7919;var dd=b-a;dd.y=0;limit=dd.magnitude/C*3+45;gx=Mathf.RoundToInt(b.x/C);gz=Mathf.RoundToInt(b.z/C);int x=Mathf.RoundToInt(a.x/C),z=Mathf.RoundToInt(a.z/C);start=K(x,z,Mathf.RoundToInt(a.y/2));best=start;all[start]=new Node{X=x,Z=z,Y=a.y,From=-1};Push(new N{K=start});}
+   void Push(N v){q.Add(v);int i=q.Count-1;while(i>0){int p=(i-1)/2;if(q[p].F<=q[i].F)break;var t=q[p];q[p]=q[i];q[i]=t;i=p;}}
+   N Pop(){var r=q[0];int l=q.Count-1;q[0]=q[l];q.RemoveAt(l);int i=0;while(true){int a=i*2+1;if(a>=l)break;if(a+1<l&&q[a+1].F<q[a].F)a++;if(q[i].F<=q[a].F)break;var t=q[i];q[i]=q[a];q[a]=t;i=a;}return r;}
+   // cada bot acha um caminho um pouco diferente: prefere faixas proprias do mapa
+   float Taste(int x,int z){int h=((x>>2)*73856093)^((z>>2)*19349663)^seed;h^=h>>13;return ((h*1274126177)&0xFF)/255f*.9f;}
+   public void Step(){
+    sw.Start();try{int c=0;while(!Done){if((++c&15)==0&&sw.Elapsed.TotalMilliseconds>5)return;
+     if(q.Count==0||++n>14000){Finish();return;}var k=Pop().K;var a=all[k];if(a.Done)continue;a.Done=true;float dx=a.X-gx,dz=a.Z-gz,dy=(a.Y-goal.y)/C,h=Mathf.Sqrt(dx*dx+dz*dz+dy*dy*.5f);if(h<bh){bh=h;best=k;}if(a.G>limit)continue;if(Mathf.Abs(dx)<1.1f&&Mathf.Abs(dz)<1.1f&&Mathf.Abs(a.Y-goal.y)<2.5f){Whole=true;Finish();return;}
+     var pa=new Vector3(a.X*C,a.Y,a.Z*C);
+     for(int i=0;i<8;i++){int x=a.X+DX[i],z=a.Z+DZ[i];float y=Floor(x,z,a.Y);if(float.IsNaN(y))continue;float len=i<4?1:1.414f,up=y-a.Y;if(up>2.3f*len||up<-9)continue;long m=K(x,z,Mathf.RoundToInt(y/2));Node o;all.TryGetValue(m,out o);if(o!=null&&o.Done)continue;if(!Free(x,z,y))continue;
+      var pb=new Vector3(x*C,y,z*C);float cost=a.G+len*(1+Mathf.Max(0,up)*.2f+(up<-3?.6f:0)+Taste(x,z))+BadCost(pb);if(o!=null&&o.G<=cost)continue;
+      byte w;if(!edge[i].TryGetValue(k,out w)){w=1;if(Physics.Linecast(pa+Vector3.up*1.25f,pb+Vector3.up*1.25f,Mask,QueryTriggerInteraction.Ignore))w=0;else if(up>.4f&&Physics.Linecast(pa+Vector3.up*.5f,pb+Vector3.up*.5f,Mask,QueryTriggerInteraction.Ignore))w=(byte)(up>1.3f?0:2);edge[i][k]=w;}if(w==0)continue;if(w==2)cost+=2;
+      if(o==null)all[m]=o=new Node{X=x,Z=z};o.Y=y;o.G=cost;o.From=k;float ex=x-gx,ez=z-gz;Push(new N{K=m,F=cost+Mathf.Sqrt(ex*ex+ez*ez)*1.35f});}}
+    }finally{sw.Stop();}}
+   void Finish(){Done=true;if(Whole)Path.Add(goal);long k=best;while(k!=start&&k!=-1){var a=all[k];Path.Add(new Vector3(a.X*C,a.Y,a.Z*C));k=a.From;}Path.Reverse();}
+  }
+  // da para ir em linha reta?
+  public static bool Clear(Vector3 a,Vector3 b){var d=b-a;float dy=d.y;d.y=0;float l=d.magnitude;if(l<.1f)return true;RaycastHit h;var f=(b-a);if(Physics.SphereCast(a+Vector3.up*1.2f,.4f,f.normalized,out h,f.magnitude,Mask,QueryTriggerInteraction.Ignore)&&!h.collider.GetComponentInParent<PlayerInfo>())return false;
+   int n=Mathf.CeilToInt(l/1.6f);float y=a.y;for(int i=1;i<=n;i++){var p=a+d*((float)i/n);float v=Down(p.x,p.z,y+2.2f,6);if(float.IsNaN(v)||v-y>1.3f||y-v>3.5f)return false;y=v;}return Mathf.Abs(y-b.y)<3;}
  }
 }

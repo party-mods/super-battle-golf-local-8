@@ -18,16 +18,19 @@ namespace SbgSeats{
   public static TMP_Text Txt(Transform p,string s,float x,float y,float w,float h,float size,Color c,TextAlignmentOptions a){var r=Box("t",p,x,y,w,h);var t=r.gameObject.AddComponent<TextMeshProUGUI>();if(font){t.font=font;t.fontSharedMaterial=mat;}t.text=s;t.fontSize=size;t.color=c;t.alignment=a;t.raycastTarget=false;return t;}
   void Build(){
    root=new GameObject("Local8 sala",typeof(Canvas),typeof(CanvasScaler));UnityEngine.Object.DontDestroyOnLoad(root);var cv=root.GetComponent<Canvas>();cv.renderMode=RenderMode.ScreenSpaceOverlay;cv.sortingOrder=32000;var sc=root.GetComponent<CanvasScaler>();sc.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;sc.referenceResolution=new Vector2(1920,1080);sc.matchWidthOrHeight=1;
-   var back=new GameObject("fundo",typeof(RectTransform));var br=(RectTransform)back.transform;br.SetParent(root.transform,false);br.anchorMin=Vector2.zero;br.anchorMax=Vector2.one;br.offsetMin=br.offsetMax=Vector2.zero;Fill(br,new Color(.03f,.09f,.16f,.8f));
+   var back=new GameObject("fundo",typeof(RectTransform));var br=(RectTransform)back.transform;br.SetParent(root.transform,false);br.anchorMin=Vector2.zero;br.anchorMax=Vector2.one;br.offsetMin=br.offsetMax=Vector2.zero;Fill(br,new Color(.03f,.09f,.16f,.95f));
    var mid=new GameObject("meio",typeof(RectTransform));page=mid;var c=(RectTransform)mid.transform;c.SetParent(root.transform,false);c.anchorMin=c.anchorMax=new Vector2(.5f,.5f);c.pivot=new Vector2(.5f,.5f);c.sizeDelta=new Vector2(1920,1080);
-   Txt(c,Ctx.T("JOGO LOCAL","LOCAL GAME"),110,60,1000,110,86,Color.white,TextAlignmentOptions.Left);
+   Txt(c,Ctx.T("Jogo local","Local game"),110,60,1000,110,86,Color.white,TextAlignmentOptions.Left);
    for(int i=0;i<8;i++){var r=Box("vaga",c,110+(i%4)*432,220+(i/4)*330,404,300);bg[i]=Fill(r,Color.gray);Skin(bg[i]);num[i]=Txt(r,"P"+(i+1),24,14,300,120,92,Color.white,TextAlignmentOptions.TopLeft);who[i]=Txt(r,"",24,160,360,120,40,Color.white,TextAlignmentOptions.BottomLeft);}
    mode=Txt(c,"",110,895,1700,60,38,new Color(1,.86f,.35f),TextAlignmentOptions.Left);
-   Txt(c,Ctx.T("A ou ENTER: entrar     B ou ESC: sair     LB/RB ou -/+: bots     Y ou TAB: trocar início     START ou F5: jogar","A or ENTER: join     B or ESC: leave     LB/RB or -/+: bots     Y or TAB: change start     START or F5: play"),110,965,1700,60,32,Color.white,TextAlignmentOptions.Left);root.SetActive(false);}
+   Txt(c,Ctx.T("A ou Enter: entrar     B ou Esc: sair     LB/RB ou -/+: bots     Y ou Tab: trocar início     Start ou F5: jogar","A or Enter: join     B or Esc: leave     LB/RB or -/+: bots     Y or Tab: change start     Start or F5: play"),110,965,1700,60,32,Color.white,TextAlignmentOptions.Left);root.SetActive(false);}
   void Refresh(){for(int i=0;i<8;i++){bool h=i<Humans,b=!h&&i<Humans+bots;bg[i].color=h?cor[i]:b?new Color(.36f,.42f,.5f):new Color(.1f,.19f,.29f);num[i].alpha=h||b?1:.35f;
-     who[i].text=h?(list[i].Keyboard?Ctx.T("Teclado e mouse","Keyboard & mouse"):Name(list[i].Pad)):b?"Bot":Ctx.T("Aperte A","Press A");who[i].alpha=h||b?1:.55f;}
-   mode.text=note!=""?note:Humans==0?Ctx.T("Quem apertar primeiro é o jogador 1","First to press is player 1"):Humans+bots<2?Ctx.T("Falta mais um jogador ou bot","Add one more player or bot"):(direct?Ctx.T("START: votar nos mapas","START: vote for maps"):Ctx.T("START: campo de treino, o jogador 1 escolhe a partida","START: driving range, player 1 sets up the match"));}
+     who[i].text=h?(list[i].Keyboard?Ctx.T("Teclado e mouse","Keyboard & mouse"):Name(list[i].Pad)):b?Ctx.T("Bot (em teste)","Bot (beta)"):Ctx.T("Aperte A","Press A");who[i].alpha=h||b?1:.55f;}
+   mode.text=note!=""?note:Humans==0?Ctx.T("Quem apertar primeiro é o jogador 1","First to press is player 1"):Humans+bots<2?Ctx.T("Falta mais um jogador ou bot","Add one more player or bot"):(direct?Ctx.T("Start: votar nos mapas","Start: vote for maps"):Ctx.T("Start: campo de treino, o jogador 1 escolhe a partida","Start: driving range, player 1 sets up the match"));}
   static string Name(Gamepad p){string n=p.displayName??Ctx.T("Controle","Controller");return n.Length>20?n.Substring(0,20):n;}
+#if TESTE
+  public bool Ready{get{return entry;}}public void TestOpen(){Open();}public int Stage{get{return vote==null?-2:vote.Stage;}}
+#endif
   void Open(){if(open)return;if(!root)Build();open=true;vote=null;page.SetActive(true);note="";openedAt=Time.unscaledTime;list.Clear();bots=0;root.SetActive(true);InputManager.EnableMode(InputMode.ForceDisabled);Refresh();}
   void Close(){if(!open)return;open=false;if(vote!=null){vote.Dispose();vote=null;}root.SetActive(false);InputManager.DisableMode(InputMode.ForceDisabled);}
   void Hook(){
@@ -36,7 +39,7 @@ namespace SbgSeats{
    var si=st.targetGraphic as Image;if(si&&si.sprite){skin=si.sprite;skinType=si.type;}
    entry=UnityEngine.Object.Instantiate(st,st.transform.parent,false);entry.name="Local8 botao";entry.onClick=new Button.ButtonClickedEvent();entry.onClick.AddListener(Open);
    foreach(var b in entry.GetComponentsInChildren<MonoBehaviour>(true))if(b&&b.GetType().Name.StartsWith("Localize"))b.enabled=false;
-   var tx=entry.GetComponentInChildren<TMP_Text>(true);if(tx)tx.text=Ctx.T("JOGO LOCAL","LOCAL GAME");entry.transform.SetSiblingIndex(st.transform.GetSiblingIndex()+1);Ctx.Log("botao no menu");}
+   var tx=entry.GetComponentInChildren<TMP_Text>(true);if(tx)tx.text=Ctx.T("Jogo local","Local game");entry.transform.SetSiblingIndex(st.transform.GetSiblingIndex()+1);Ctx.Log("botao no menu");}
   void Join(Entry e){if(Humans<8){list.Add(e);if(Humans+bots>8)bots=8-Humans;}}
   // ---- controle que aparece duas vezes (o fisico e a copia da Steam) ----
   readonly Dictionary<Gamepad,float> press=new Dictionary<Gamepad,float>();string note="";float noteAt;

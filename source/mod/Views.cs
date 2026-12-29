@@ -28,27 +28,36 @@ namespace SbgSeats{
    r.anchorMin=r.anchorMax=v.center;r.pivot=new Vector2(.5f,.5f);r.anchoredPosition3D=Vector3.zero;r.sizeDelta=new Vector2(p.rect.width*v.width/sc,p.rect.height*v.height/sc);r.localScale=new Vector3(sc,sc,1);
    if(!r.GetComponent<RectMask2D>())r.gameObject.AddComponent<RectMask2D>();}
   static float scale0=-1;
-  static void Quality(int n){var a=UniversalRenderPipeline.asset;if(!a)return;if(scale0<0)scale0=a.renderScale;a.renderScale=scale0*(n<2?1:n==2?.85f:n<=4?.7f:.6f);}
+  static void Quality(int n){var a=UniversalRenderPipeline.asset;if(!a)return;if(scale0<0)scale0=a.renderScale;a.renderScale=scale0*(n<2?1:n==2?.85f:n<=4?.7f:.6f);if(n>2&&shadow0<0){shadow0=a.shadowDistance;casc0=a.shadowCascadeCount;msaa0=a.msaaSampleCount;lod0=QualitySettings.lodBias;a.shadowDistance=Mathf.Min(shadow0,n>4?35:50);a.shadowCascadeCount=1;a.msaaSampleCount=1;QualitySettings.lodBias=lod0*(n>4?.5f:.65f);}}
+  static float shadow0=-1,lod0;static int casc0,msaa0;
+  static void Restore(){var a=UniversalRenderPipeline.asset;if(!a)return;if(scale0>0){a.renderScale=scale0;scale0=-1;}if(shadow0>=0){a.shadowDistance=shadow0;a.shadowCascadeCount=casc0;a.msaaSampleCount=msaa0;QualitySettings.lodBias=lod0;shadow0=-1;}}
   static Rect[] tiles;public static Rect[] Tiles{get{return tiles;}}
   public static void Arrange(){
-   if(!Ctx.On||!cam0)return;int n=1;for(int k=1;k<9;k++)if(Ctx.S[k]!=null&&!Ctx.S[k].Bot)n++;
-   tiles=Layout(n);Quality(n);cam0.rect=tiles[0];if(n>1&&hud0)Fit((RectTransform)hud0.transform,tiles[0]);int i=1;
-   for(int k=1;k<9;k++){var s=Ctx.S[k];if(s==null||s.Bot||!s.Cam)continue;s.Cam.rect=tiles[i];Fit(s.Hud,tiles[i]);i++;
+   if(!Ctx.On||!cam0)return;int n=1;for(int k=1;k<9;k++)if(Ctx.S[k]!=null&&!Ctx.S[k].Bot)n++;int all=n;if(Solo)n=1;
+   tiles=Layout(n);Quality(n);cam0.rect=tiles[0];if(all>1&&hud0)Fit((RectTransform)hud0.transform,tiles[0]);int i=1;
+   for(int k=1;k<9;k++){var s=Ctx.S[k];if(s==null||s.Bot||!s.Cam)continue;s.Cam.enabled=!Solo;if(Solo)continue;s.Cam.rect=tiles[i];Fit(s.Hud,tiles[i]);i++;
     if(n>1){var u=s.Cam.GetComponent<UniversalAdditionalCameraData>();if(u){u.renderShadows=n<=2;u.renderPostProcessing=n<=4;}}}
    if(n>4){var u=cam0.GetComponent<UniversalAdditionalCameraData>();if(u){u.renderShadows=false;}}
    var sz=new Vector2(Screen.width,Screen.height);if(!Race.Alive||screen!=sz)Race.Build(tiles,cols,rows);screen=sz;}
-  public static void Tick(){if(cam0&&tiles!=null&&(screen.x!=Screen.width||screen.y!=Screen.height||cam0.rect!=tiles[0]))Arrange();}
+  // apresentacao do mapa: uma imagem so, em tela cheia, para todos verem
+  public static bool Solo;static bool Tour(){if(CourseManager.MatchState!=MatchState.HoleOverview||SingletonBehaviour<DrivingRangeManager>.HasInstance)return false;return true;}
+  public static void Tick(){bool tour=Tour();if(tour!=Solo){Solo=tour;if(cam0){Race.Clear();Arrange();}}if(cam0&&tiles!=null&&(screen.x!=Screen.width||screen.y!=Screen.height||cam0.rect!=tiles[0]))Arrange();}
   static GUIStyle st;static readonly Color[] cor={new Color(1,.42f,.4f),new Color(.45f,.7f,1),new Color(1,.85f,.3f),new Color(.45f,.9f,.55f),new Color(1,.65f,.35f),new Color(.78f,.6f,1),new Color(.4f,.92f,.95f),new Color(1,.65f,.85f)};
   static void Mark(Camera c,Vector3 w,string t,Color k,float size){var q=c.WorldToScreenPoint(w);if(q.z<.5f)return;var r=c.pixelRect;if(!r.Contains(new Vector2(q.x,q.y)))return;st.fontSize=Mathf.RoundToInt(size);var b=new Rect(q.x-130,Screen.height-q.y-size*2,260,size*2.4f);
    st.normal.textColor=new Color(0,0,0,.75f);GUI.Label(new Rect(b.x+2,b.y+2,b.width,b.height),t,st);st.normal.textColor=k;GUI.Label(b,t,st);}
+  // como Mark, mas gruda na borda quando o alvo esta fora da tela
+  static float Edge(Camera c,Vector3 w,string t,Color k,float size,float avoid){var r=c.pixelRect;var v=c.WorldToScreenPoint(w);float m=size*4.2f;if(v.z<.5f){v.x=r.center.x*2-v.x;v.y=r.yMin+m;v.x=v.x<r.center.x?r.xMin:r.xMax;}
+   float x=Mathf.Clamp(v.x,r.xMin+m,r.xMax-m),y=Mathf.Clamp(v.y,r.yMin+r.height*.2f,r.yMax-r.height*.24f);bool of=Mathf.Abs(x-v.x)>1;if(avoid>=0&&Mathf.Abs(y-avoid)<size*1.6f)y=avoid-size*1.6f;if(of)t=v.x<x?"\u25c4 "+t:t+" \u25ba";
+   st.fontSize=Mathf.RoundToInt(size);var b=new Rect(x-130,Screen.height-y-size*2,260,size*2.4f);st.normal.textColor=new Color(0,0,0,.75f);GUI.Label(new Rect(b.x+2,b.y+2,b.width,b.height),t,st);st.normal.textColor=k;GUI.Label(b,t,st);return y;}
   // nomes dos outros em cada tela e a marca do buraco para os jogadores 2 a 8
   public static void Draw(){
-   if(!Ctx.On||!cam0||tiles==null||Event.current.type!=EventType.Repaint||LoadingScreen.IsVisible||PauseMenu.IsPaused||Ctx.Seat!=0)return;
+   if(!Ctx.On||!cam0||tiles==null||Event.current.type!=EventType.Repaint||LoadingScreen.IsVisible||PauseMenu.IsPaused||Scoreboard.IsVisible||Solo||Final.On||Ctx.Seat!=0)return;
    if(st==null)st=new GUIStyle(GUI.skin.label){alignment=TextAnchor.LowerCenter,fontStyle=FontStyle.Bold,wordWrap=false,clipping=TextClipping.Overflow};
    var hole=GolfHoleManager.MainHole;bool range=SingletonBehaviour<DrivingRangeManager>.HasInstance;
    for(int v=0;v<9;v++){var s=Ctx.S[v];if(v>0&&(s==null||s.Bot))continue;var c=v==0?cam0:s.Cam;if(!c||!c.enabled)continue;float z=Mathf.Clamp(c.pixelHeight/30f,13,24);
     for(int o=0;o<9;o++){if(o==v)continue;var p=o==0?GameManager.LocalPlayerInfo:Ctx.S[o]!=null?Ctx.S[o].Info:null;if(!p||!p.Movement||!p.Movement.IsVisible)continue;float d=(p.transform.position-c.transform.position).magnitude;Mark(c,p.transform.position+Vector3.up*2.3f,(o>0&&Ctx.S[o].Bot?"Bot ":"P")+(o+1),cor[o%8],z*Mathf.Clamp(14/d+.55f,.6f,1));}
-    if(v>0&&hole&&!range&&s.Info){float d=Vector3.Distance(hole.transform.position,s.Info.transform.position);Mark(c,hole.transform.position+Vector3.up*3.5f,Ctx.T("Buraco ","Hole ")+d.ToString("0")+" m",Color.white,z);}}}
-  public static void Clear(){if(scale0>0&&UniversalRenderPipeline.asset){UniversalRenderPipeline.asset.renderScale=scale0;scale0=-1;}Race.Clear();cam0=null;hud0=null;tiles=null;}
+    if(v>0&&s.Info&&!range&&CourseManager.MatchState>=MatchState.Ongoing&&CourseManager.MatchState!=MatchState.Ended&&s.Info.AsGolfer&&!s.Info.AsGolfer.IsMatchResolved){float hy=-1;if(hole){float d=Vector3.Distance(hole.transform.position,s.Info.transform.position);hy=Edge(c,hole.transform.position+Vector3.up*3.5f,Ctx.T("Buraco ","Hole ")+d.ToString("0")+" m",Color.white,z,-1);}
+     if(s.Info.AsGolfer&&s.Info.AsGolfer.OwnBall&&s.Info.Movement&&s.Info.Movement.IsVisible){var b=s.Info.AsGolfer.OwnBall.transform.position;float d=Vector3.Distance(b,s.Info.transform.position);if(d>3)Edge(c,b+Vector3.up*1.2f,Ctx.T("Sua bola ","Your ball ")+d.ToString("0")+" m"+(b.y-s.Info.transform.position.y>3&&d<40?Ctx.T(" (em cima)"," (above)"):"") ,cor[v%8],z,hy);}}}}
+  public static void Clear(){if(scale0>0||shadow0>=0)Restore();Race.Clear();Solo=false;cam0=null;hud0=null;tiles=null;}
  }
 }
