@@ -19,34 +19,67 @@ namespace SbgSeats{
   float Rnd(float a){return (float)(r.NextDouble()*2-1)*a;}
   void Send(Vector2 m,float lt,float rt,bool a=false){var g=new GamepadState{leftStick=m,leftTrigger=lt,rightTrigger=rt};if(a)g=g.WithButton(GamepadButton.South);InputSystem.QueueStateEvent(pad,g);}
   void Idle(string t){State=t;Send(Vector2.zero,0,0);phase=0;itemPhase=0;}
-  public void NewScene(){claim.Clear();skip.Clear();find=null;lost=0;markAt=0;whiff=0;falls=0;legBox=0;legAt=0;inHole=0;fear=0;trap=0;shotFrom=Vector3.zero;gone=false;badLand.Clear();aim=null;highAt=0;lookI=0;boxes=null;box=null;path.Clear();planned=false;phase=0;itemPhase=0;shot=false;}
+  public void NewScene(){claim.Clear();skip.Clear();find=null;lost=0;markAt=0;whiff=0;falls=0;legBox=0;legAt=0;inHole=0;fear=0;trap=0;driver=false;itemPhase=0;prey=null;shotFrom=Vector3.zero;gone=false;badLand.Clear();aim=null;highAt=0;lookI=0;boxes=null;box=null;path.Clear();planned=false;phase=0;itemPhase=0;shot=false;}
   static float YawOf(Vector3 v){return v.sqrMagnitude>.0001f?Quaternion.LookRotation(v).eulerAngles.y:0;}
   Vector2 Stick(Vector3 dir,OrbitCameraModule o,float mag){var q=Quaternion.Euler(0,-o.Yaw,0)*dir.normalized;return new Vector2(q.x,q.z)*mag;}
   // ---- itens ----
-  static bool Aim(ItemType t){return t==ItemType.DuelingPistol||t==ItemType.ElephantGun||t==ItemType.RocketLauncher||t==ItemType.FreezeBomb||t==ItemType.Railgun||t==ItemType.Fireball||t==ItemType.Switcheroo||t==ItemType.Thunderstorm;}
-  static bool Self(ItemType t){return t==ItemType.Coffee||t==ItemType.Electromagnet||t==ItemType.JumboBurger||t==ItemType.OrbitalLaser||t==ItemType.Landmine||t==ItemType.SmokeBomb||t==ItemType.Airhorn||t==ItemType.FlashCamera;}
+  static readonly HashSet<ItemType> Atk=new HashSet<ItemType>{ItemType.DuelingPistol,ItemType.ElephantGun,ItemType.RocketLauncher,ItemType.FreezeBomb,ItemType.Railgun,ItemType.Fireball,ItemType.Switcheroo,ItemType.Thunderstorm,ItemType.FlashCamera,ItemType.Wall};
+  static bool Aim(ItemType t){return Atk.Contains(t);}
+  // sem mirar, alguns itens so fazem um floreio e nao gastam: para esses, segura a mira
+  static bool Hold(ItemType t){if(Aim(t))return true;if(t==ItemType.SpringBoots||t==ItemType.Landmine)return false;ItemData d;return GameManager.AllItems.TryGetItemData(t,out d)&&d.NonAimUse!=ItemNonAimingUse.Use;}
   static int Max{get{return GameManager.PlayerInventorySettings.MaxItems;}}
   static ItemType Slot(PlayerInventory v,int i){return v.GetEffectiveSlot(i).itemType;}
   static int Count(PlayerInventory v){int n=0;for(int i=0;i<Max;i++)if(Slot(v,i)!=ItemType.None)n++;return n;}
-  PlayerInfo Victim(PlayerInfo me,float max){PlayerInfo b=null;float bd=max;foreach(var p in s.Remotes){if(!p||!p.Movement||!p.Movement.IsVisible||p.AsGolfer.IsMatchResolved)continue;var d=p.transform.position-me.transform.position;float m=d.magnitude;if(m<4||m>bd)continue;
-    RaycastHit hit;if(Physics.Raycast(me.transform.position+Vector3.up*1.2f,(d+Vector3.up*0f).normalized,out hit,m-1.5f)&&!hit.collider.GetComponentInParent<PlayerInfo>())continue;b=p;bd=m;}return b;}
+  static int Uses(PlayerInventory v,ItemType t){int n=0;for(int i=0;i<Max;i++)if(Slot(v,i)==t)n+=v.GetEffectiveSlot(i).remainingUses;return n;}
+  static int Find(PlayerInventory v,ItemType t){for(int i=0;i<Max;i++)if(Slot(v,i)==t)return i;return -1;}
+  static float Reach(ItemType t){var g=GameManager.ItemSettings;switch(t){case ItemType.DuelingPistol:return Mathf.Min(45,g.DuelingPistolMaxShotDistance*.8f);case ItemType.ElephantGun:return Mathf.Min(24,g.ElephantGunMaxShotDistance*.6f);case ItemType.RocketLauncher:return Mathf.Min(80,g.RocketLauncherLockOnMaxDistance*.9f);case ItemType.Switcheroo:return Mathf.Min(70,g.SwitcherooLockOnMaxDistance*.9f);case ItemType.Railgun:return Mathf.Min(90,g.RailgunMaxShotDistance*.6f);case ItemType.Fireball:return Mathf.Min(40,g.FireballMaxAimingDistance);case ItemType.Thunderstorm:return Mathf.Min(60,g.ThunderstormMaxDistance*.85f);case ItemType.FlashCamera:return g.FlashCameraMaxRange*.7f;case ItemType.Wall:return g.WallMaxDistance*.9f;default:return 32;}}
+  static float ToHole(PlayerInfo p){var h=GolfHoleManager.MainHole;var b=p&&p.AsGolfer?p.AsGolfer.OwnBall:null;return h&&b?(b.transform.position-h.transform.position).magnitude:9999;}
+  static bool Busy(PlayerInfo p){var g=p.AsGolfer;return g.IsAimingSwing||g.IsAimingSwingNetworked()||g.IsChargingSwing||g.IsSwinging;}
+  // quem vale a pena acertar: perto, a vista, na frente da corrida ou prestes a tacar. Evita repetir a mesma pessoa
+  PlayerInfo last_;float lastAt;
+  PlayerInfo Victim(PlayerInfo me,float max,bool closerToMyBall=false){PlayerInfo b=null;float bs=1e9f,mine=ToHole(me);foreach(var p in s.Remotes){if(!p||!p.Movement||!p.Movement.IsVisible||p.AsGolfer.IsMatchResolved||p.AsSpectator.IsSpectating||p.Movement.IsKnockedOutOrRecovering||p.Movement.IsRespawningOrDrowning||p.IsElectromagnetShieldActive||p.Movement.KnockoutImmunityStatus.hasImmunity)continue;var d=p.transform.position-me.transform.position;float m=d.magnitude;if(m<3.5f||m>max)continue;
+    if(closerToMyBall){var ob=me.AsGolfer.OwnBall;if(!ob||(p.transform.position-ob.transform.position).magnitude+20>(me.transform.position-ob.transform.position).magnitude)continue;}
+    RaycastHit hit;var eye=me.transform.position+Vector3.up*1.5f;var to=p.transform.position+Vector3.up*1f-eye;if(Physics.Raycast(eye,to.normalized,out hit,to.magnitude-1,~0,QueryTriggerInteraction.Ignore)&&!hit.collider.GetComponentInParent<PlayerInfo>())continue;
+    float sc=m-(ToHole(p)<mine?18:0)-(Busy(p)?22:0)+(p==last_&&Time.time-lastAt<25?35:0)+(float)r.NextDouble()*12;if(sc<bs){b=p;bs=sc;}}return b;}
+  bool Leader(PlayerInfo me){float mine=ToHole(me);foreach(var p in s.Remotes)if(p&&p.AsGolfer&&!p.AsGolfer.IsMatchResolved&&ToHole(p)<mine)return false;return true;}
+  bool Safe(Vector3 p,Vector3 dir,float l){dir=Flat(dir).normalized;return dir.sqrMagnitude>.5f&&Nav.Clear(p,p+dir*l);}
+  // hora certa de cada item. "far" = distancia ate a bola (0 = ja estou nela)
+  bool Good(ItemType t,PlayerInfo me,float far){var p=me.transform.position;float hole=ToHole(me);switch(t){
+    case ItemType.Coffee:return far>35;
+    case ItemType.SpringBoots:return far>32&&whole&&Safe(p,dirNow,24);
+    case ItemType.JumboBurger:return far>6&&far<45&&Near(me,16)||far<12&&hole>120;
+    case ItemType.OrbitalLaser:return !Leader(me);
+    case ItemType.Landmine:return Near(me,12)&&far>10||far>2&&far<9&&Near(me,25);
+    case ItemType.SmokeBomb:return Near(me,14);
+    case ItemType.Electromagnet:foreach(var q in s.Remotes)if(q&&q.Movement&&q.Movement.IsVisible&&(q.transform.position-p).sqrMagnitude<35*35&&q.Inventory&&q.Inventory.IsAimingItemNetworked())return true;return far<4&&Near(me,18);
+    case ItemType.Airhorn:{float a=GameManager.ItemSettings.AirhornRange*.8f;foreach(var q in s.Remotes)if(q&&q.AsGolfer&&!q.AsGolfer.IsMatchResolved&&(q.transform.position-p).sqrMagnitude<a*a&&Busy(q))return true;return false;}
+    case ItemType.Switcheroo:return Victim(me,Reach(t),true)||r.NextDouble()<.04&&Victim(me,Reach(t));
+    case ItemType.Wall:{var w=Victim(me,Reach(t));return w&&Busy(w);}
+    default:return Aim(t)&&Victim(me,Reach(t));}}
+  int before,fails;float rawErr,shotErr,shotDist,aimErr,noiseY,noiseP,fireAt;ItemType failed;
   bool Items(PlayerInfo me,OrbitCameraModule orb,float now,float far,Vector2 run){
-   var v=me.Inventory;
-   if(itemPhase==0){if(now<useAt)return false;useAt=now+.5f;
-    for(int i=0;i<Max;i++){var t=Slot(v,i);if(t==ItemType.None)continue;bool ok=Self(t)||Aim(t);
-     if(!ok){if(v.TrySelectItemSlot(i,false)){v.DropItem();useAt=now+2;}return false;}
-     if(t==ItemType.Coffee&&far<18||t==ItemType.JumboBurger&&far<15)continue;
-     if((t==ItemType.Landmine||t==ItemType.SmokeBomb||t==ItemType.Electromagnet)&&!Near(me,14))continue;
-     if((t==ItemType.Airhorn||t==ItemType.FlashCamera)&&!Near(me,9))continue;
-     if(Aim(t)&&!Victim(me,(t==ItemType.Railgun?70:38)*(style==1?1.35f:1)))continue;
-     if(!v.TrySelectItemSlot(i,false))continue;using_=t;itemPhase=1;useEnd=now+(Aim(t)?1.1f*skill+.35f:.35f);return true;}
-    useAt=now+1f;return false;}
-   State="item "+using_;
-   if(itemPhase==1){ // empunha e mira
-    var w=Aim(using_)?Victim(me,75):null;if(w){prey=w;var d=w.transform.position+Vector3.up*.9f-(me.transform.position+Vector3.up*1.4f)+w.Rigidbody.linearVelocity*.12f;float y=YawOf(Flat(d))+Rnd(1.6f)*skill,pt=-Mathf.Atan2(d.y,Flat(d).magnitude)*Mathf.Rad2Deg;orb.SetYaw(Mathf.MoveTowardsAngle(orb.Yaw,y,240*Time.deltaTime));orb.SetPitch(Mathf.MoveTowards(orb.Pitch,pt,160*Time.deltaTime));}
-    Send(Aim(using_)?Vector2.zero:run,Aim(using_)?1:0,0);if(now>useEnd){itemPhase=2;useEnd=now+(using_==ItemType.Railgun||using_==ItemType.Fireball?1.7f:.3f);Used++;}return true;}
-   if(itemPhase==2){Send(Aim(using_)?Vector2.zero:run,Aim(using_)?1:0,1);if(now>useEnd){itemPhase=3;useEnd=now+1.2f;}return true;}
-   Send(run,0,0);if(now>useEnd){itemPhase=0;useAt=now+(style==1?3:5)+(float)r.NextDouble()*(style==1?4:9);if(prey&&prey.Movement&&prey.Movement.IsKnockedOutOrRecovering&&r.NextDouble()<.6)Emo(me,Emote.PointAndLaugh,now,1.6f);prey=null;if(v.EquippedItemIndex>=0)v.TryDeselectItem(false,false);}return true;}
+   var v=me.Inventory;var g=GameManager.ItemSettings;
+   if(itemPhase==0){if(now<useAt)return false;useAt=now+.35f;
+    for(int i=0;i<Max;i++){var t=Slot(v,i);if(t==ItemType.None||t==ItemType.RocketDriver)continue;
+     if(t==ItemType.GolfCart||t==failed&&fails>=3){if(v.TrySelectItemSlot(i,false)){v.DropItem();useAt=now+2;fails=0;}return false;}
+     if(!Good(t,me,far))continue;if(!v.TrySelectItemSlot(i,false))continue;
+     using_=t;itemPhase=1;before=Uses(v,t);prey=Aim(t)?Victim(me,Reach(t),t==ItemType.Switcheroo)??Victim(me,Reach(t)):null;if(prey){last_=prey;lastAt=now;}float er=1.6f*skill*Mult;noiseY=Rnd(er);noiseP=Rnd(er*.6f);if(Aim(t)&&r.NextDouble()<(Diff==0?.5:Diff==1?.3:.12)){noiseY=(r.NextDouble()<.5?-1:1)*(9+11*(float)r.NextDouble());} // atirou afobado: erra como gente
+     fireAt=now+(Aim(t)?.55f+.5f*skill:.4f);useEnd=now+(Aim(t)?2.6f:1f);aimErr=99;return true;}
+    return false;}
+   State="item "+using_;bool hold=Hold(using_);var stay=hold&&Aim(using_)?Vector2.zero:run;
+   if(Aim(using_)&&itemPhase<3&&prey){ // mira pela camera, como o jogo faz
+    var cam=s.Index>0&&s.Cam?s.Cam:GameManager.Camera;float body=using_==ItemType.Thunderstorm||using_==ItemType.Wall?.1f:using_==ItemType.FreezeBomb?.3f:1f;var goal=prey.transform.position+Vector3.up*body;float far2=(goal-me.transform.position).magnitude;
+    if(prey.Rigidbody)goal+=prey.Rigidbody.linearVelocity*(using_==ItemType.Fireball?far2/Mathf.Max(10,g.FireballLaunchSpeed)+.0f:using_==ItemType.FreezeBomb?far2/Mathf.Max(10,g.FreezeBombShotSpeed):using_==ItemType.Railgun?.1f:.05f);if(using_==ItemType.FreezeBomb)goal+=Vector3.up*far2*.05f;
+    if(cam){var d=goal-cam.transform.position;var f=cam.transform.forward;float dy=Mathf.DeltaAngle(YawOf(Flat(f)),YawOf(Flat(d))),pc=-Mathf.Asin(Mathf.Clamp(f.y,-1,1))*Mathf.Rad2Deg,pd=-Mathf.Atan2(d.y,Mathf.Max(.1f,Flat(d).magnitude))*Mathf.Rad2Deg,dp=pd-pc;rawErr=Mathf.Max(Mathf.Abs(dy),Mathf.Abs(dp));dy+=noiseY;dp+=noiseP;aimErr=Mathf.Max(Mathf.Abs(dy),Mathf.Abs(dp));
+     float k=1-Mathf.Exp(-9*Time.deltaTime),lim=260*Time.deltaTime;orb.SetYaw(orb.Yaw+Mathf.Clamp(dy*k,-lim,lim));orb.SetPitch(Mathf.Clamp(orb.Pitch+Mathf.Clamp(dp*k,-lim,lim),-60,75));}}
+   if(itemPhase==1){Send(stay,hold?1:0,0);float ok=using_==ItemType.RocketLauncher||using_==ItemType.Switcheroo||using_==ItemType.FlashCamera?9:using_==ItemType.Thunderstorm||using_==ItemType.Wall?6:4.5f;
+    bool gone=Aim(using_)&&(!prey||prey.Movement.IsKnockedOutOrRecovering||prey.AsGolfer.IsMatchResolved);
+    if(gone||now>useEnd&&Aim(using_)&&aimErr>ok*2){itemPhase=0;useAt=now+6;v.TryDeselectItem(false,false);Ctx.Log("item P"+(s.Index+1)+" "+using_+": desistiu, erro "+aimErr.ToString("0"));return true;}
+    if(now>fireAt&&(!Aim(using_)||aimErr<ok)||now>useEnd){itemPhase=2;shotErr=rawErr;shotDist=prey?(prey.transform.position-me.transform.position).magnitude:0;useEnd=now+(using_==ItemType.Railgun?g.RailgunChargeDuration+.35f:using_==ItemType.Fireball?g.FireballChargeDuration+.5f:.3f);Used++;}return true;}
+   if(itemPhase==2){Send(stay,hold?1:0,1);if(now>useEnd){itemPhase=3;useEnd=now+(using_==ItemType.ElephantGun||using_==ItemType.JumboBurger?1.6f:1.1f);}return true;}
+   Send(hold&&Aim(using_)?Vector2.zero:run,0,0);if(now>useEnd){itemPhase=0;int after=Uses(v,using_);bool did=after<before;if(did){if(failed==using_)fails=0;}else{if(failed!=using_)fails=0;failed=using_;fails++;}
+     bool hit=prey&&prey.Movement&&prey.Movement.IsKnockedOutOrRecovering;Ctx.Log("item P"+(s.Index+1)+" "+using_+": "+(did?"usou":"NAO saiu")+(Aim(using_)?", erro "+shotErr.ToString("0.0")+" a "+shotDist.ToString("0")+" m"+(hit?", ACERTOU":""):""));
+     float wait=BotBrain.Diff==0?9:style==1?3:5;useAt=now+(did?after>0&&hit==false&&Aim(using_)?1.2f:wait+(float)r.NextDouble()*wait*1.5f:1.5f);if(hit&&r.NextDouble()<.6)Emo(me,Emote.PointAndLaugh,now,1.6f);prey=null;if(v.EquippedItemIndex>=0)v.TryDeselectItem(false,false);}return true;}
   bool Near(PlayerInfo me,float d){foreach(var p in s.Remotes)if(p&&p.Movement&&p.Movement.IsVisible&&(p.transform.position-me.transform.position).sqrMagnitude<d*d)return true;return false;}
   // ---- caixas ----
   // bola num lugar alto (ponte, muro, teto de carro) ou presa: sobe ate ela
@@ -83,18 +116,18 @@ namespace SbgSeats{
    if(now<dodgeUntil){var c=Quaternion.Euler(0,dodge,0)*f;if(Nav.Ahead(p,c,1.5f))f=c;else dodgeUntil=0;}
    if(!Nav.Ahead(p,f,1.5f)){bool got=false;foreach(int an in new[]{35,-35,70,-70,110,-110}){int a1=side*an;var c=Quaternion.Euler(0,a1,0)*f;if(Nav.Ahead(p,c,1.5f)){f=c;got=true;dodge=a1;dodgeUntil=now+.6f;break;}}if(!got&&Nav.Ahead(p,Vector3.zero,0)){State="beira";planAt=Mathf.Min(planAt,now+1);Send(Vector2.zero,0,0);return;}}
    dirNow=dirNow.sqrMagnitude<.01f?f:Vector3.RotateTowards(dirNow,f,9*Time.deltaTime,1);f=dirNow;
-   orb.SetYaw(Mathf.MoveTowardsAngle(orb.Yaw,YawOf(f),220*Time.deltaTime));orb.SetPitch(12);
-   var m=Stick(f,orb,1);if(itemPhase>0||dist>7){if(Items(me,orb,now,dist,m))return;}
+   if(itemPhase==0||!Aim(using_)||itemPhase==3){orb.SetYaw(Mathf.MoveTowardsAngle(orb.Yaw,YawOf(f),220*Time.deltaTime));orb.SetPitch(12);} // mirando: a camera e do item
+   var m=Stick(f,orb,1);if(itemPhase>0||dist>2){if(Items(me,orb,now,dist,m))return;}
    State=(box?"caixa ":"bola ")+dist.ToString("0")+"m"+(whole?"":"?");Send(m,0,0,now-jump<.12f);}
   // ---- tacada: testa varios voos possiveis e fica com o que termina mais perto do buraco em lugar seguro ----
-  Aimer aim;readonly List<Vector3> badLand=new List<Vector3>();Vector3 landAt,wasAt,outAt;bool gone;int fear;float flew,pitchUse=45;
+  Aimer aim;readonly List<Vector3> badLand=new List<Vector3>();bool driver;float driverAt;SwingType kind=SwingType.Regular;Vector3 landAt,wasAt,outAt;bool gone;int fear;float flew,pitchUse=45;
   // folga: comeca solto e variado; vai acertando mais a cada tacada do buraco, e na contagem final
   int inHole;float Slack{get{return skill*Mult/(1+.35f*Mathf.Min(fear,3))*Mathf.Clamp(1.05f-inHole*.1f,.4f,1)*(CourseManager.MatchState==MatchState.CountingDownToEnd?.6f:1);}}
   static Vector3 Spot(Vector3 bp,float y){return bp-Quaternion.Euler(0,y,0)*Flat(GameManager.GolfSettings.GetLocalPlayerEffectiveSwingHitBoxLocalCenter());}
   static bool Room(Vector3 bp,float y){Vector3 q;return Nav.Stand(Spot(bp,y),bp.y,out q);}
   void Choose(GolfBall ball,Vector3 bp,Vector3 hole,float vmax){
    var d=Flat(hole-bp);wasPutt=Room(bp,YawOf(d))&&(d.magnitude<7&&Mathf.Abs(hole.y-bp.y)<1.2f||d.magnitude<20&&Mathf.Abs(hole.y-bp.y)<1&&Nav.Clear(bp,hole));shotYaw=YawOf(d);want=d.magnitude;aim=null;if(wasPutt)return;
-   var w=ball.AsEntity.AsHittable.settings.Wind;aim=new Aimer(bp,hole,vmax,new SwingMe{Wf=w?w.WindFactor:0,Cw=w?w.CrossWindFactor:0},Mathf.Abs(taste)*.5f,badLand){seed=s.Index*31+Shots,Room=y=>Room(bp,y),Rng=r,Fear=Mathf.Min(fear,3),Loose=(1+Slack*(style==2?18:style==3?6:12))/(1+fear)};}
+   var w=ball.AsEntity.AsHittable.settings.Wind;aim=new Aimer(bp,hole,vmax,new SwingMe{Wf=w?w.WindFactor:0,Cw=w?w.CrossWindFactor:0},Mathf.Abs(taste)*.5f,badLand){seed=s.Index*31+Shots,Room=y=>Room(bp,y),Rng=r,Kind=kind,Fear=Mathf.Min(fear,3),Loose=(1+Slack*(style==2?18:style==3?6:12))/(1+fear)};}
   // cai sempre no mesmo lugar, junto da bola (lava, serra...): bola e bot voltam para onde a ultima tacada saiu
   int trap;float trapAt;void Trap(PlayerInfo me,GolfBall ball,float now){if(now<trapAt||shotFrom==Vector3.zero||(ball.transform.position-me.transform.position).magnitude>9)return;trapAt=now+3.5f;if(++trap<3)return;trap=0;
    Vector3 t;if((ball.transform.position-shotFrom).magnitude<3||!Nav.Beside(shotFrom,shotFrom,out t)){Ctx.Log("P"+(s.Index+1)+" cai junto da bola e nao ha para onde voltar");return;}
@@ -118,7 +151,7 @@ namespace SbgSeats{
     if(!CameraModuleController.TryGetOrbitModule(out orb)||!orb){Idle("sem camera");return;}
     Vector3 me=info.transform.position,bp=ball.transform.position;float vel=ball.Rigidbody?ball.Rigidbody.linearVelocity.magnitude:0;
     if(shot){flew=Mathf.Max(flew,Flat(bp-shotFrom).magnitude);if(!gone&&(bp-wasAt).magnitude>Mathf.Max(12,150*Time.deltaTime)){gone=true;outAt=wasAt;}}wasAt=bp;
-    if(g.IsSwinging){State="tacando";if(shot&&g.swingReleaseTimestamp>0&&flew<.05f)g.swingPowerTimestamp=g.swingReleaseTimestamp-Aimer.Time(target);Send(Vector2.zero,0,0);return;}
+    if(g.IsSwinging){State="tacando";if(shot&&g.swingReleaseTimestamp>0&&flew<.05f)g.swingPowerTimestamp=g.swingReleaseTimestamp-Aimer.Time(target,kind);Send(Vector2.zero,0,0);return;}
     if(shot&&vel<.25f&&now-phaseAt>1.2f){shot=false;if(gone&&Flat(bp-landAt).magnitude<25)gone=false;if((gone||oops)&&r.NextDouble()<.7)Emo(info,Emote.Facepalm,now,1.6f);else if(want>40&&Flat(hole.transform.position-bp).magnitude<6&&r.NextDouble()<.7)Emo(info,Emote.FistPump,now,1.4f);oops=false;if(gone){fear++;if(badLand.Count<20)badLand.Add(outAt);}float real=Flat(bp-shotFrom).magnitude;if(flew>4&&real<2.5f){if(badLand.Count<20)badLand.Add(landAt);whiff=0;}else if((bp-shotFrom).magnitude<.4f){if(++whiff>=2)Rescue(info,bp,now,"errou 2x");}else whiff=0;if(real>.3f&&want>.5f){if(wasPutt)putt=Mathf.Clamp(putt*Mathf.Clamp(Mathf.Sqrt(want/real),.8f,1.25f),.3f,3);else{float er=Flat(bp-landAt).magnitude;if(er>30&&badLand.Count<20)badLand.Add(landAt);Ctx.Log("tacada P"+(s.Index+1)+": previsto "+want.ToString("0")+" m, real "+real.ToString("0")+" m, erro "+Flat(bp-landAt).magnitude.ToString("0")+" m, forca "+target.ToString("0.00")+", altura "+(landAt.y-shotFrom.y).ToString("0")+(gone?(oops?" (tacada feia)":"")+" PERDEU a "+Flat(outAt-landAt).magnitude.ToString("0")+" m do alvo, medo "+fear:""));}}}
     if(emo){if(now<emoUntil){State="gesto";Send(Vector2.zero,0,0);return;}emo=false;info.CancelEmote(false);}
     var go0=Flat(bp-me);
@@ -128,22 +161,25 @@ namespace SbgSeats{
     if(phase==0&&(go0.magnitude>2.2f||vel>.7f||!level)){ready=0;if(info.Inventory.EquippedItemIndex>=0&&itemPhase==0&&go0.magnitude<6)info.Inventory.TryDeselectItem(false,false);
      if(go0.magnitude>9)PickBox(info,bp,now);else DropBox(false);Walk(info,orb,box?box.transform.position:bp,now,bp);return;}
     if(itemPhase>0){Items(info,orb,now,0,Vector2.zero);if(itemPhase>0)return;}
-    if(info.Inventory.EquippedItemIndex>=0)info.Inventory.TryDeselectItem(false,false);
+    if(phase==0&&!driver&&Items(info,orb,now,0,Vector2.zero))return;
+    if(phase==0&&!driver){int sl=Find(info.Inventory,ItemType.RocketDriver);if(sl>=0&&(hole.transform.position-bp).magnitude>170&&info.Inventory.TrySelectItemSlot(sl,false)){driver=true;driverAt=now;}}
+    if(driver){var eq=info.Inventory.GetEffectivelyEquippedItem();if(now-driverAt<.6f){Send(Vector2.zero,0,0);return;}if(eq!=ItemType.RocketDriver)driver=false;}
+    if(!driver&&info.Inventory.EquippedItemIndex>=0)info.Inventory.TryDeselectItem(false,false);
     var ss=ball.AsEntity.AsHittable.SwingSettings;float rule=MatchSetupRules.GetValue(MatchSetupRules.Rule.SwingPower),gr=-Physics.gravity.y;
-    if(phase==0){phase=1;inPlace=false;moved=false;phaseAt=now;ready=0;think=.5f+(float)r.NextDouble()*1.6f*skill;Choose(ball,bp,hole.transform.position,ss.MaxPowerSwingHitSpeed*rule);oops=false;yaw=shotYaw+Rnd(3)*Slack;powErr=1+Rnd(.18f)*Slack;if(style==2)think*=.5f;else if(style==3)think*=1.5f;}
+    if(phase==0){kind=g.GetSwingType();phase=1;inPlace=false;moved=false;phaseAt=now;ready=0;think=.5f+(float)r.NextDouble()*1.6f*skill;Choose(ball,bp,hole.transform.position,ss.MaxPowerSwingHitSpeed*rule);oops=false;yaw=shotYaw+Rnd(3)*Slack;powErr=1+Rnd(.18f)*Slack;if(style==2)think*=.5f;else if(style==3)think*=1.5f;}
     if(aim!=null){State="calculando";aim.Step(9);if(!aim.Done){phaseAt=now;Send(Vector2.zero,0,0);return;}var b=aim.Best;aim=null;shotYaw=b.Yaw;pitchUse=b.Pitch;powUse=b.Power;landAt=b.End;want=Flat(b.End-bp).magnitude;yaw=shotYaw+Rnd(5)*Slack;powErr=1+Rnd(.1f)*Slack;if(want>40&&inHole<7&&r.NextDouble()<.08*Mult*skill){oops=true;if(r.Next(2)==0)powErr*=.5f+.25f*(float)r.NextDouble();else yaw+=(r.Next(2)==0?-1:1)*(12+10*(float)r.NextDouble());}}
     var stand=bp-Quaternion.Euler(0,yaw,0)*Flat(GameManager.GolfSettings.GetLocalPlayerEffectiveSwingHitBoxLocalCenter());var go=Flat(stand-me);float far=go.magnitude;
     if(go0.magnitude>4.5f){phase=0;planned=false;return;}
     orb.SetYaw(Mathf.MoveTowardsAngle(orb.Yaw,yaw,300*Time.deltaTime));orb.SetPitch(12);bool al=Mathf.Abs(Mathf.DeltaAngle(orb.Yaw,yaw))<1.2f;
     if(phase==1){State="mirando";
      float pitch=wasPutt?0:pitchUse;if(Mathf.Abs(g.SwingPitch-pitch)>.5f)g.SetPitch(pitch);
-     float vmax=(wasPutt?ss.MaxPowerPuttHitSpeed:ss.MaxPowerSwingHitSpeed)*rule;float v=wasPutt?Mathf.Sqrt(2*2.2f*(want+.6f))*putt:0;float raw=(wasPutt?v/Mathf.Max(1,vmax):powUse)*powErr;capped=raw>.97f;target=Mathf.Clamp(raw,.05f,.97f);
+     float vmax=(wasPutt?ss.MaxPowerPuttHitSpeed:ss.MaxPowerSwingHitSpeed)*rule;float v=wasPutt?Mathf.Sqrt(2*2.2f*(want+.6f))*putt:0;float raw=(wasPutt?v/Mathf.Max(1,vmax):powUse)*powErr;capped=raw>.97f;target=wasPutt||kind==SwingType.Regular?Mathf.Clamp(raw,.05f,.97f):Mathf.Clamp(raw,Aimer.Low(kind),Aimer.High(kind));
      if(far<.3f)inPlace=true;else if(far>.7f)inPlace=false;bool close=inPlace;Send(close?Vector2.zero:Stick(go,orb,Mathf.Clamp(far*1.1f,.3f,1)),far<1.2f?1:0,0);
      if(al&&close){if(ready==0)ready=now;}else ready=0;
      if(ready>0&&now-ready>think){phase=2;phaseAt=now;}else if(now-phaseAt>2.6f&&!close&&!moved&&far<3){moved=true;Vector3 q;if(Nav.Stand(stand,bp.y,out q))info.Movement.Teleport(q+Vector3.up*.05f,Quaternion.Euler(0,yaw,0),true);}
      else if(now-phaseAt>7){if(far<1){phase=2;phaseAt=now;}else{phase=0;planned=false;jump=now;}}return;}
-    if(phase==2){State="carregando";Send(Vector2.zero,1,1);if(g.IsChargingSwing&&g.SwingNormalizedPower>=target*.8f||now-phaseAt>4.5f){phase=3;phaseAt=now;shot=true;shotFrom=bp;trap=0;gone=false;flew=0;Shots++;inHole++;falls=0;legBox=0;legAt=0;}return;}
-    State="soltou";Send(Vector2.zero,1,0);if(now-phaseAt>.8f){phase=0;ready=0;planned=false;}
+    if(phase==2){State="carregando";Send(Vector2.zero,1,1);if(g.IsChargingSwing&&g.SwingNormalizedPower>=target*.8f||now-phaseAt>4.5f){phase=3;phaseAt=now;shot=true;shotFrom=bp;trap=0;gone=false;flew=0;Shots++;inHole++;if(kind!=SwingType.Regular)Ctx.Log("tacada especial P"+(s.Index+1)+": "+kind);falls=0;legBox=0;legAt=0;}return;}
+    State="soltou";Send(Vector2.zero,1,0);if(now-phaseAt>.8f){phase=0;ready=0;planned=false;driver=false;}
    }catch(Exception e){Ctx.Once("bot P"+(s.Index+1)+": "+e);Send(Vector2.zero,0,0);phase=0;itemPhase=0;}finally{Ctx.Exit(p);}}
  }
 }

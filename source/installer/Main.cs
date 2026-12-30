@@ -11,9 +11,9 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Super Battle Golf: Local 8 installer")]
+[assembly: AssemblyTitle("Super Battle Golf: Local Split Screen 8 installer")]
 [assembly: AssemblyDescription("Unofficial fan mod for Super Battle Golf")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
 
 // Adds BepInEx and the mod next to the game. No game file is changed: the mod patches the code in memory when the game starts.
 static class Core
@@ -77,8 +77,8 @@ class Window : Form
     readonly TextBox dir = new TextBox(); readonly Label state = new Label(); readonly Button put = new Button(), take = new Button(), browse = new Button();
     public Window()
     {
-        Text = "Super Battle Golf: Local 8"; ClientSize = new Size(560, 270); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10); BackColor = Color.FromArgb(244, 250, 246);
-        var t = new Label { Text = "Super Battle Golf: Local 8", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Color.FromArgb(28, 110, 74), Location = new Point(18, 12), AutoSize = true };
+        Text = "Super Battle Golf: Local Split Screen 8"; ClientSize = new Size(560, 270); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10); BackColor = Color.FromArgb(244, 250, 246);
+        var t = new Label { Text = "Super Battle Golf: Local Split Screen 8", Font = new Font("Segoe UI", 16, FontStyle.Bold), ForeColor = Color.FromArgb(28, 110, 74), Location = new Point(18, 12), AutoSize = true };
         var d = new Label { Text = Core.L("Mod de fã, não oficial. Até 8 jogadores em tela dividida, com bots.", "Unofficial fan mod. Up to 8 players in split screen, with bots."), Location = new Point(22, 58), Size = new Size(520, 24) };
         var p = new Label { Text = Core.L("Pasta do jogo:", "Game folder:"), Location = new Point(22, 92), AutoSize = true };
         dir.SetBounds(24, 116, 410, 26); dir.Text = Core.Find();
