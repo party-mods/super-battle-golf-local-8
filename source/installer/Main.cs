@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Super Battle Golf: Local 8 installer")]
 [assembly: AssemblyDescription("Unofficial fan mod for Super Battle Golf")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 
 // Adds BepInEx and the mod next to the game. No game file is changed: the mod patches the code in memory when the game starts.
 static class Core

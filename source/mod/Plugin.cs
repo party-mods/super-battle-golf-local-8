@@ -51,7 +51,7 @@ namespace SbgSeats{
    lobby.Tick(menu&&!started&&!LoadingScreen.IsVisible);
    if(!Ctx.On||!NetworkServer.active)return;
    if(!BNetworkManager.CurrentlyPlayingOffline){Ctx.Log("ERRO "+"sala online: jogo local desligado");End();return;}
-   Ctx.Drain();Ui(p1);Session();Views.Tick();Race.Tick();HudFix.Tick();Final.Tick();Ctx.JumboTick();Summary();Stats.Tick();DressFirst();Views.Watch();
+   Ctx.Drain();Ui(p1);Session();Views.Tick();Race.Tick();HudFix.Tick();Final.Tick();Ctx.JumboTick();Summary();Stats.Tick();DressFirst();
    for(int i=1;i<9;i++){var s=Ctx.S[i];if(s!=null&&s.Brain!=null)s.Brain.Tick();}
    frames++;if(Time.unscaledTime>nextLog){Report();nextLog=Time.unscaledTime+15;}}
   void Session(){
