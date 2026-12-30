@@ -4,7 +4,7 @@ namespace SbgSeats{
  public sealed class Lobby{
   public sealed class Entry{public bool Bot,Keyboard;public Gamepad Pad;public string[] Look;public int Row;public float Rep;}
   readonly Plugin pl;readonly List<Entry> list=new List<Entry>();GameObject root,page;Button entry;MainMenu menu;float retry;int bots;bool open;const bool direct=true;public static bool Again;static readonly List<Entry> before=new List<Entry>();static int botsBefore;float openedAt;
-  readonly Image[] bg=new Image[8];readonly TMP_Text[] num=new TMP_Text[8],who=new TMP_Text[8];TMP_Text mode;readonly Image[,] slot=new Image[8,5],pic=new Image[8,5],bar=new Image[8,5];readonly Image[] big=new Image[8],bigP=new Image[8],bigB=new Image[8];readonly TMP_Text[,] none=new TMP_Text[8,5];bool looksOk;
+  readonly Image[] bg=new Image[8];readonly TMP_Text[] num=new TMP_Text[8],who=new TMP_Text[8];TMP_Text mode;readonly Image[,] slot=new Image[8,5],pic=new Image[8,5];readonly Image[] big=new Image[8],bigP=new Image[8];readonly TMP_Text[] bigN=new TMP_Text[8];readonly TMP_Text[,] none=new TMP_Text[8,5];bool looksOk;
   static readonly Color[] cor={new Color(.93f,.27f,.25f),new Color(.22f,.52f,.95f),new Color(.98f,.76f,.12f),new Color(.25f,.75f,.38f),new Color(.95f,.5f,.15f),new Color(.6f,.36f,.9f),new Color(.1f,.76f,.8f),new Color(.95f,.45f,.7f)};
   public Lobby(Plugin p){pl=p;}
   static Sprite skin;static Image.Type skinType;public static Color Cor(int i){return cor[i%8];}
@@ -22,8 +22,8 @@ namespace SbgSeats{
    var mid=new GameObject("meio",typeof(RectTransform));page=mid;var c=(RectTransform)mid.transform;c.SetParent(root.transform,false);c.anchorMin=c.anchorMax=new Vector2(.5f,.5f);c.pivot=new Vector2(.5f,.5f);c.sizeDelta=new Vector2(1920,1080);
    Txt(c,Ctx.T("Jogo local","Local game"),110,60,1000,110,86,Color.white,TextAlignmentOptions.Left);
    for(int i=0;i<8;i++){var r=Box("vaga",c,110+(i%4)*432,220+(i/4)*330,404,300);bg[i]=Fill(r,Color.gray);Skin(bg[i]);num[i]=Txt(r,"P"+(i+1),24,14,300,120,92,Color.white,TextAlignmentOptions.TopLeft);who[i]=Txt(r,"",24,208,360,80,32,Color.white,TextAlignmentOptions.BottomLeft);
-    for(int j=0;j<5;j++){var b=Box("peca",r,20+j*74,126,68,68);slot[i,j]=Fill(b,Color.white);bar[i,j]=Fill(Box("tom",b,0,56,68,12),Color.white);var q=Box("figura",b,7,2,54,54);pic[i,j]=Fill(q,Color.white);pic[i,j].preserveAspect=true;none[i,j]=Txt(b,"",0,0,68,68,17,Color.white,TextAlignmentOptions.Center);}
-    var bb=Box("atual",r,258,12,128,106);big[i]=Fill(bb,new Color(0,0,0,.3f));bigP[i]=Fill(Box("figura",bb,16,2,96,88),Color.white);bigP[i].preserveAspect=true;bigB[i]=Fill(Box("tom",bb,0,92,128,14),Color.white);}
+    for(int j=0;j<5;j++){var b=Box("peca",r,20+j*74,126,68,68);slot[i,j]=Fill(b,Color.white);var q=Box("figura",b,5,5,58,58);pic[i,j]=Fill(q,Color.white);pic[i,j].preserveAspect=true;none[i,j]=Txt(b,"",0,0,68,68,17,Color.white,TextAlignmentOptions.Center);}
+    var bb=Box("atual",r,258,12,128,106);big[i]=Fill(bb,new Color(0,0,0,.3f));bigP[i]=Fill(Box("figura",bb,20,2,88,82),Color.white);bigP[i].preserveAspect=true;bigN[i]=Txt(bb,"",0,84,128,22,17,Color.white,TextAlignmentOptions.Center);}
    mode=Txt(c,"",110,885,1700,60,38,new Color(1,.86f,.35f),TextAlignmentOptions.Left);
    Txt(c,Ctx.T("A ou Enter: entrar     B ou Esc: sair     LB/RB ou -/+: bots     Start ou F5: jogar","A or Enter: join     B or Esc: leave     LB/RB or -/+: bots     Start or F5: play"),110,950,1700,50,32,Color.white,TextAlignmentOptions.Left);Txt(c,Ctx.T("X: nível dos bots     Direcional ou setas: mudar seu visual","X: bot level     D-pad or arrows: change your look"),110,1000,1700,50,32,Color.white,TextAlignmentOptions.Left);root.SetActive(false);}
   void Refresh(){for(int i=0;i<8;i++){bool h=i<Humans,b=!h&&i<Humans+bots;bg[i].color=h?cor[i]:b?new Color(.36f,.42f,.5f):new Color(.1f,.19f,.29f);num[i].alpha=h||b?1:.35f;Cards(i,h);
@@ -31,10 +31,13 @@ namespace SbgSeats{
    mode.text=note!=""?note:Humans==0?Ctx.T("Quem apertar primeiro é o jogador 1","First to press is player 1"):Humans+bots<2?Ctx.T("Falta mais um jogador ou bot","Add one more player or bot"):Ctx.T("Start: votar nos mapas","Start: vote for maps");}
   static string[] Lv{get{return new[]{Ctx.T("Fácil","Easy"),Ctx.T("Médio","Medium"),Ctx.T("Difícil","Hard")};}}
   // as pecas de cada um: chapeu, cabelo, roupa, sapato e cor da pele
-  void Cards(int i,bool on){on&=Looks.Ready;big[i].gameObject.SetActive(false);for(int j=0;j<5;j++){slot[i,j].gameObject.SetActive(on);if(!on)continue;var e=list[i];Sprite s;Color c;bool ok=Looks.Show(j,e.Look[j],out s,out c);bool me=e.Row==j;slot[i,j].color=me?Color.white:new Color(0,0,0,.28f);
-    pic[i,j].gameObject.SetActive(ok);pic[i,j].sprite=s;pic[i,j].color=s?Color.white:c;none[i,j].text=ok?"":e.Look[j]=="-"?"\u2014":Ctx.T("Auto","Auto");none[i,j].color=me?new Color(.1f,.15f,.25f):Color.white;
-    bar[i,j].gameObject.SetActive(ok&&s);bar[i,j].color=c;if(me&&ok){big[i].gameObject.SetActive(true);bigP[i].sprite=s;bigP[i].color=s?Color.white:c;bigB[i].gameObject.SetActive(s);bigB[i].color=c;}}}
-  bool Turn(Entry e,int dx,int dy){if(!Looks.Ready||dx==0&&dy==0)return false;if(dy!=0)e.Row=(e.Row+dy+5)%5;else e.Look[e.Row]=Looks.Next(e.Row,e.Look[e.Row],dx);return true;}
+  static readonly int[] Ord={4,0,1,2,3}; // cor do personagem primeiro
+  void Cards(int i,bool on){on&=Looks.Ready;big[i].gameObject.SetActive(false);for(int j=0;j<5;j++){slot[i,j].gameObject.SetActive(on);if(!on)continue;var e=list[i];int f=Ord[j];Sprite s;Color c;bool ok=Looks.Show(f,e.Look[f],out s,out c);bool me=e.Row==j;slot[i,j].color=me?Color.white:new Color(0,0,0,.28f);
+    pic[i,j].gameObject.SetActive(ok);pic[i,j].sprite=s;pic[i,j].color=s?Color.white:c;none[i,j].text=ok?"":e.Look[f]=="-"?"\u2014":Ctx.T("Auto","Auto");none[i,j].color=me?new Color(.1f,.15f,.25f):Color.white;
+    if(me&&ok){big[i].gameObject.SetActive(true);bigP[i].sprite=s;bigP[i].color=s?Color.white:c;bigN[i].text=Looks.Place(f,e.Look[f]);}}}
+  bool Turn(Entry e,int dx,int dy){if(!Looks.Ready||dx==0&&dy==0)return false;if(dx!=0)e.Row=(e.Row+dx+5)%5;else{int f=Ord[e.Row];e.Look[f]=Looks.Next(f,e.Look[f],dy);}return true;}
+  // lado = qual peca; cima/baixo = troca a peca (segurar passa rapido)
+  bool Move(Entry e,Vector2 v){if(v.magnitude<.4f){e.Rep=0;return false;}if(v.magnitude<.6f||Time.unscaledTime<e.Rep)return false;e.Rep=Time.unscaledTime+(e.Rep==0?.38f:.12f);return Mathf.Abs(v.x)>Mathf.Abs(v.y)?Turn(e,v.x>0?1:-1,0):Turn(e,0,v.y>0?-1:1);}
   static string Name(Gamepad p){string n=p.displayName??Ctx.T("Controle","Controller");return n.Length>20?n.Substring(0,20):n;}
 #if TESTE
   public bool Ready{get{return entry;}}public void TestOpen(){Again=false;Close();Open();}public int Stage{get{return vote==null?-2:vote.Stage;}}
@@ -62,21 +65,21 @@ namespace SbgSeats{
    if(Time.unscaledTime-openedAt<.25f)return;
    if(vote!=null){int q=vote.Tick();if(q==1){var m=vote.Result;Go(m);}else if(q==-1){vote.Dispose();vote=null;page.SetActive(true);openedAt=Time.unscaledTime;Refresh();}return;}
    foreach(var p in Gamepad.all)if(p.buttonSouth.wasPressedThisFrame||p.startButton.wasPressedThisFrame){press[p]=Time.unscaledTime;Ctx.Log("botao no controle "+p.deviceId+" "+p.displayName+" "+p.layout+" "+p.description.interfaceName+" t="+Time.unscaledTime.ToString("0.000"));}
-   if(looksOk!=Looks.Ready){looksOk=Looks.Ready;Refresh();}
+   if(looksOk!=Looks.Ready){looksOk=Looks.Ready;for(int i=0;i<list.Count;i++)if(list[i].Look==null||list[i].Look.All(string.IsNullOrEmpty))list[i].Look=Looks.Saved(i);Refresh();}
    if(note!=""&&Time.unscaledTime-noteAt>4){note="";Refresh();}
    bool ch=false,go=false,quit=false;int db=0;
    foreach(var p in Gamepad.all){if(Plugin.IsBot(p))continue;var e=list.FirstOrDefault(x=>x.Pad==p);
     if(p.buttonSouth.wasPressedThisFrame&&e==null&&!Twin(p)){Join(new Entry{Pad=p});ch=true;}
     if(p.buttonEast.wasPressedThisFrame){if(e!=null)list.Remove(e);else if(Humans==0)quit=true;ch=true;}
     if(p.startButton.wasPressedThisFrame){if(e==null){if(!Twin(p))Join(new Entry{Pad=p});}else go=true;ch=true;}
-    if(e!=null){int dx=p.dpad.right.wasPressedThisFrame?1:p.dpad.left.wasPressedThisFrame?-1:0,dy=p.dpad.down.wasPressedThisFrame?1:p.dpad.up.wasPressedThisFrame?-1:0;var v=p.leftStick.ReadValue();if(v.magnitude<.4f)e.Rep=0;else if(v.magnitude>.6f&&Time.unscaledTime>e.Rep){e.Rep=Time.unscaledTime+.24f;if(Mathf.Abs(v.x)>Mathf.Abs(v.y))dx=v.x>0?1:-1;else dy=v.y>0?-1:1;}ch|=Turn(e,dx,dy);}
+    if(e!=null){var v=p.dpad.ReadValue();ch|=Move(e,v.magnitude>.5f?v:p.leftStick.ReadValue());}
     if(e==null&&Humans>0)continue;
     if(p.buttonWest.wasPressedThisFrame){BotBrain.Diff++;ch=true;}
     if(p.rightShoulder.wasPressedThisFrame)db++;if(p.leftShoulder.wasPressedThisFrame)db--;}
    if(k!=null){var e=list.FirstOrDefault(x=>x.Keyboard);
     if((k.enterKey.wasPressedThisFrame||k.spaceKey.wasPressedThisFrame)&&e==null&&!list.Any(x=>x.Pad!=null&&press.ContainsKey(x.Pad)&&Time.unscaledTime-press[x.Pad]<.15f)){Join(new Entry{Keyboard=true});ch=true;}
     if(k.escapeKey.wasPressedThisFrame){if(e!=null)list.Remove(e);else quit=true;ch=true;}
-    if(e!=null)ch|=Turn(e,k.rightArrowKey.wasPressedThisFrame?1:k.leftArrowKey.wasPressedThisFrame?-1:0,k.downArrowKey.wasPressedThisFrame?1:k.upArrowKey.wasPressedThisFrame?-1:0);if(k.xKey.wasPressedThisFrame){BotBrain.Diff++;ch=true;}
+    if(e!=null)ch|=Move(e,new Vector2((k.rightArrowKey.isPressed?1:0)-(k.leftArrowKey.isPressed?1:0),(k.upArrowKey.isPressed?1:0)-(k.downArrowKey.isPressed?1:0)));if(k.xKey.wasPressedThisFrame){BotBrain.Diff++;ch=true;}
     if(k.equalsKey.wasPressedThisFrame||k.numpadPlusKey.wasPressedThisFrame)db++;if(k.minusKey.wasPressedThisFrame||k.numpadMinusKey.wasPressedThisFrame)db--;if(k.f5Key.wasPressedThisFrame)go=true;}
    if(db!=0){bots=Mathf.Clamp(bots+db,0,Mathf.Min(7,8-Humans));ch=true;}
    if(list.RemoveAll(x=>x.Pad!=null&&!x.Pad.added)>0)ch=true;

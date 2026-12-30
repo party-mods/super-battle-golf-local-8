@@ -26,7 +26,7 @@ Windows may show a blue "unknown publisher" warning because the file is not sign
 - **Up to 8 players in split screen**, with controllers. One player can use keyboard and mouse.
 - **Same rules for everyone.** Each player has their own camera, HUD, items, physics and score, like player 1.
 - **Join screen:** press A to join, LB/RB to add bots, X to set the bot level (easy, medium or hard).
-- **Pick your look:** each player chooses hat, hair, clothes, shoes and skin colour on the join screen, from the cosmetics you already own. The mod remembers the choice of each seat.
+- **Pick your look:** each player chooses skin colour, hat, hair, clothes and shoes on the join screen, from every item in the game. This only applies to local matches: nothing is unlocked or saved in your account. The mod remembers the choice of each seat.
 - **Map voting:** vote for the area, then for the difficulty (easy, medium, hard or mixed). The maps are drawn at random. Choose 1, 3, 5 or 9 maps.
 - **Bots (beta, still being tested)** that fill empty seats without taking up a screen. They play like average people, not machines: each has its own style (regular, troublemaker, reckless or calm), misses power and direction, and sometimes hits a terrible shot. They ease off when they get ahead of you. When they get stuck they may be moved to their ball, and lava maps are still hard for them.
 - **Match details:** player colours, race position and standings on screen. Players who don't pick a look get different ones automatically.
@@ -42,7 +42,7 @@ Windows may show a blue "unknown publisher" warning because the file is not sign
 | Leave | B | Esc |
 | Fewer / more bots | LB / RB | - / + |
 | Bot level | X | X |
-| Change your look | D-pad or left stick | Arrows |
+| Choose your look: left/right picks the part, up/down changes it | D-pad or left stick | Arrows |
 | Play | START | F5 |
 
 ## Good to know
@@ -84,7 +84,7 @@ Nenhum arquivo do jogo é alterado. Para tirar, abra o instalador de novo e cliq
 - **Mesmas regras para todos:** cada um com câmera, HUD, itens, física e pontuação como os do jogador 1.
 - **Votação de mapas:** primeiro a área, depois a dificuldade. Os mapas são sorteados. Dá para jogar 1, 3, 5 ou 9.
 - **Bots (ainda em teste)** que completam as vagas sem ocupar uma tela. Jogam como gente comum: cada um tem um jeito (comum, briguento, afobado ou calmo), erra força e direção e às vezes faz uma tacada feia. Quando passam na sua frente, aliviam. Quando ficam presos, podem ser levados até a bola, e os mapas de lava ainda são difíceis para eles.
-- **Escolha seu visual:** na tela de entrada, cada um escolhe chapéu, cabelo, roupa, sapato e cor da pele, entre as peças que a sua conta já tem. O mod lembra a escolha.
+- **Escolha seu visual:** na tela de entrada, cada um escolhe a cor do personagem, chapéu, cabelo, roupa e sapato, entre todas as peças do jogo. Vale só na partida local: nada é liberado nem salvo na sua conta. O mod lembra a escolha.
 - **Nível dos bots:** fácil, médio ou difícil, com o botão X.
 - **Assista aos outros:** quem termina o buraco acompanha quem ainda joga, e troca com LB/RB.
 - **Classificação e prêmios:** pódio no fim da partida e prêmios como tacada mais longa, quem mais derrubou e quem mais perdeu bola.

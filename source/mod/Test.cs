@@ -14,7 +14,7 @@ namespace SbgSeats{
     yield return new WaitForSecondsRealtime(3);Lob.TestOpen();yield return new WaitForSecondsRealtime(1);
     for(int i=0;i<a[0];i++){yield return Press(i,GamepadButton.South);yield return new WaitForSecondsRealtime(.45f);}
     for(int i=0;i<a[1];i++)yield return Press(0,GamepadButton.RightShoulder);
-    yield return new WaitForSecondsRealtime(4);for(int i=0;i<a[0];i++)for(int j=0;j<4;j++){for(int k=0;k<=i*3+j*2;k++)yield return Press(i,GamepadButton.DpadRight);yield return Press(i,GamepadButton.DpadDown);}for(int i=0;i<a[0];i++)for(int k=0;k<3;k++)yield return Press(i,GamepadButton.DpadUp);yield return Press(0,GamepadButton.West);yield return Shot("entrada");yield return Press(0,GamepadButton.West);yield return Press(0,GamepadButton.West);yield return Press(0,GamepadButton.Start);yield return new WaitForSecondsRealtime(1.2f);
+    yield return new WaitForSecondsRealtime(4);for(int i=0;i<a[0];i++){for(int j=0;j<5;j++){for(int k=0;k<=2+i*5+j*2;k++)yield return Press(i,GamepadButton.DpadDown);yield return Press(i,GamepadButton.DpadRight);}for(int k=0;k<2;k++)yield return Press(i,GamepadButton.DpadRight);}yield return Press(0,GamepadButton.West);yield return Shot("entrada");yield return Press(0,GamepadButton.West);yield return Press(0,GamepadButton.West);yield return Press(0,GamepadButton.Start);yield return new WaitForSecondsRealtime(1.2f);
     if(a.Length<4)yield return Press(0,GamepadButton.LeftShoulder);
     for(int e=0;e<2;e++){t=Time.unscaledTime;while(Lob.Stage!=e&&Time.unscaledTime-t<20)yield return null;yield return new WaitForSecondsRealtime(.6f);
      for(int i=0;i<a[0];i++)for(int k=0;k<UnityEngine.Random.Range(0,6);k++)yield return Press(i,GamepadButton.DpadRight);yield return Shot(e==0?"area":"dificuldade");
