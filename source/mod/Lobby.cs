@@ -31,15 +31,15 @@ namespace SbgSeats{
 #if TESTE
   public bool Ready{get{return entry;}}public void TestOpen(){Open();}public int Stage{get{return vote==null?-2:vote.Stage;}}
 #endif
-  void Open(){if(open)return;if(!root)Build();open=true;vote=null;page.SetActive(true);note="";openedAt=Time.unscaledTime;list.Clear();bots=0;root.SetActive(true);InputManager.EnableMode(InputMode.ForceDisabled);Refresh();}
+  string lang="",langB="";TMP_Text entryT;void Open(){if(open)return;if(root&&lang!=Ctx.Cod){UnityEngine.Object.Destroy(root);root=null;}lang=Ctx.Cod;if(!root)Build();open=true;vote=null;page.SetActive(true);note="";openedAt=Time.unscaledTime;list.Clear();bots=0;root.SetActive(true);InputManager.EnableMode(InputMode.ForceDisabled);Refresh();}
   void Close(){if(!open)return;open=false;if(vote!=null){vote.Dispose();vote=null;}root.SetActive(false);InputManager.DisableMode(InputMode.ForceDisabled);}
   void Hook(){
-   if(menu&&entry)return;if(Time.unscaledTime<retry)return;retry=Time.unscaledTime+1;menu=SingletonBehaviour<MainMenu>.Instance;if(!menu)return;var st=menu.startGameButton;if(!st||!st.gameObject.activeInHierarchy)return;
+   if(menu&&entry){if(langB!=Ctx.Cod&&entryT){langB=Ctx.Cod;entryT.text=Ctx.T("Jogo local","Local game");}return;}if(Time.unscaledTime<retry)return;retry=Time.unscaledTime+1;menu=SingletonBehaviour<MainMenu>.Instance;if(!menu)return;var st=menu.startGameButton;if(!st||!st.gameObject.activeInHierarchy)return;
    var tm=st.GetComponentInChildren<TMP_Text>(true);if(tm){font=tm.font;mat=tm.fontSharedMaterial;}
    var si=st.targetGraphic as Image;if(si&&si.sprite){skin=si.sprite;skinType=si.type;}
    entry=UnityEngine.Object.Instantiate(st,st.transform.parent,false);entry.name="Local8 botao";entry.onClick=new Button.ButtonClickedEvent();entry.onClick.AddListener(Open);
    foreach(var b in entry.GetComponentsInChildren<MonoBehaviour>(true))if(b&&b.GetType().Name.StartsWith("Localize"))b.enabled=false;
-   var tx=entry.GetComponentInChildren<TMP_Text>(true);if(tx)tx.text=Ctx.T("Jogo local","Local game");entry.transform.SetSiblingIndex(st.transform.GetSiblingIndex()+1);Ctx.Log("botao no menu");}
+   var tx=entry.GetComponentInChildren<TMP_Text>(true);entryT=tx;langB=Ctx.Cod;if(tx)tx.text=Ctx.T("Jogo local","Local game");entry.transform.SetSiblingIndex(st.transform.GetSiblingIndex()+1);Ctx.Log("botao no menu");}
   void Join(Entry e){if(Humans<8){list.Add(e);if(Humans+bots>8)bots=8-Humans;}}
   // ---- controle que aparece duas vezes (o fisico e a copia da Steam) ----
   readonly Dictionary<Gamepad,float> press=new Dictionary<Gamepad,float>();string note="";float noteAt;
