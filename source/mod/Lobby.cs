@@ -27,7 +27,7 @@ namespace SbgSeats{
    mode=Txt(c,"",110,885,1700,60,38,new Color(1,.86f,.35f),TextAlignmentOptions.Left);
    Txt(c,Ctx.T("A ou Enter: entrar     B ou Esc: sair     LB/RB ou -/+: bots     Start ou F5: jogar","A or Enter: join     B or Esc: leave     LB/RB or -/+: bots     Start or F5: play"),110,950,1700,50,32,Color.white,TextAlignmentOptions.Left);Txt(c,Ctx.T("X: nível dos bots     Direcional ou setas: mudar seu visual","X: bot level     D-pad or arrows: change your look"),110,1000,1700,50,32,Color.white,TextAlignmentOptions.Left);root.SetActive(false);}
   void Refresh(){for(int i=0;i<8;i++){bool h=i<Humans,b=!h&&i<Humans+bots;bg[i].color=h?cor[i]:b?new Color(.36f,.42f,.5f):new Color(.1f,.19f,.29f);num[i].alpha=h||b?1:.35f;Cards(i,h);
-     who[i].text=h?(list[i].Keyboard?Ctx.T("Teclado e mouse","Keyboard & mouse"):Name(list[i].Pad)):b?Ctx.T("Bot (em teste)","Bot (beta)")+"\n"+Lv[BotBrain.Diff]:Ctx.T("Aperte A","Press A");who[i].alpha=h||b?1:.55f;}
+     who[i].text=h?(list[i].Keyboard?Ctx.T("Teclado e mouse","Keyboard & mouse"):Name(list[i].Pad)):b?"Bot\n"+Lv[BotBrain.Diff]:Ctx.T("Aperte A","Press A");who[i].alpha=h||b?1:.55f;}
    mode.text=note!=""?note:Humans==0?Ctx.T("Quem apertar primeiro é o jogador 1","First to press is player 1"):Humans+bots<2?Ctx.T("Falta mais um jogador ou bot","Add one more player or bot"):Ctx.T("Start: votar nos mapas","Start: vote for maps");}
   static string[] Lv{get{return new[]{Ctx.T("Fácil","Easy"),Ctx.T("Médio","Medium"),Ctx.T("Difícil","Hard")};}}
   // as pecas de cada um: chapeu, cabelo, roupa, sapato e cor da pele
