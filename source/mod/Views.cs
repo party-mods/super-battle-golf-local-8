@@ -10,7 +10,8 @@ namespace SbgSeats{
   public static void Build(){
    cam0=Camera.main;hud0=SingletonBehaviour<HudManager>.Instance;screen=Vector2.zero;
    if(!cam0){Ctx.Log("fase sem camera principal");return;}
-   var canvas=hud0?hud0.GetComponentInParent<Canvas>(true).rootCanvas.transform:null;Ctx.SetBaseView(cam0,canvas);Ctx.Clean();Nav.Clear();for(int k=1;k<9;k++)if(Ctx.S[k]!=null&&Ctx.S[k].Brain!=null)Ctx.S[k].Brain.NewScene();
+   var canvas=hud0?hud0.GetComponentInParent<Canvas>(true).rootCanvas.transform:null;Ctx.SetBaseView(cam0,canvas);if(hud0)foreach(var bar in hud0.GetComponentsInChildren<HoleProgressBarUi>(true))bar.maxPlayerEntryPoolSize=256; // com pouca reserva o jogo destroi icones que ainda usa
+   Ctx.Clean();Nav.Clear();for(int k=1;k<9;k++)if(Ctx.S[k]!=null&&Ctx.S[k].Brain!=null)Ctx.S[k].Brain.NewScene();
    for(int k=1;k<9;k++){var o=Ctx.S[k];if(o==null)continue;if(o.Cam)UnityEngine.Object.Destroy(o.Cam.transform.parent?o.Cam.transform.parent.gameObject:o.Cam.gameObject);if(o.Hud)UnityEngine.Object.Destroy(o.Hud.parent.gameObject);if(o.CamMgr)UnityEngine.Object.Destroy(o.CamMgr);if(o.Traj)UnityEngine.Object.Destroy(o.Traj);}
    Ctx.Log("fase carregada: "+cam0.gameObject.scene.name+" hud="+(bool)hud0);
    var traj=SingletonBehaviour<SwingTrajectoryPreview>.Instance;

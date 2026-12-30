@@ -34,7 +34,7 @@ namespace SbgSeats{
     if(SingletonNetworkBehaviour<MatchEndCountdown>.HasInstance){var m=SingletonNetworkBehaviour<MatchEndCountdown>.Instance;if(m.isVisible&&m.time)c=m.time.text;}}catch(Exception e){Ctx.Once("contagem: "+e.Message);}
    foreach(var t in tiles)if(t.Big){if(t.Big.text!=b)t.Big.text=b;if(t.Clock.text!=c)t.Clock.text=c;}}
   sealed class Row{public int Seat;public bool Done;public float Dist;public int Strokes,Score;}
-  static readonly Dictionary<int,int> doneOrder=new Dictionary<int,int>();
+  public static Dictionary<int,int> Order{get{return doneOrder;}}static readonly Dictionary<int,int> doneOrder=new Dictionary<int,int>();
   public static void Tick(){
    if(!root)return;bool range=SingletonBehaviour<DrivingRangeManager>.HasInstance;bool show=!LoadingScreen.IsVisible&&!Scoreboard.IsVisible&&!Views.Solo;if(root.activeSelf!=show)root.SetActive(show);if(!show){doneOrder.Clear();return;}
    foreach(var t in tiles)if(t.Pop>0){t.Pop=Mathf.Max(0,t.Pop-Time.unscaledDeltaTime*3);t.Place.transform.localScale=Vector3.one*(1+.35f*t.Pop);}

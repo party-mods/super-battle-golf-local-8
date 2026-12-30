@@ -1,7 +1,7 @@
 using System;using System.Collections;using System.Collections.Generic;using System.Linq;using BepInEx;using Cysharp.Threading.Tasks;using Mirror;using UnityEngine;using UnityEngine.EventSystems;using UnityEngine.InputSystem;using UnityEngine.InputSystem.UI;using UnityEngine.InputSystem.Utilities;using UnityEngine.SceneManagement;
 [assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
 namespace SbgSeats{
- [BepInPlugin("local8.sbg","Jogo local ate 8 - Super Battle Golf","1.4.0")]
+ [BepInPlugin("local8.sbg","Jogo local ate 8 - Super Battle Golf","1.5.0")]
  public sealed class Plugin:BaseUnityPlugin{
   Lobby lobby;bool started,auto,wasMenu;float allAt=-1,nextLog,begun;readonly float[] tryAt=new float[9];InputDevice[] p1;int frames;float fpsAt;
   static readonly List<Gamepad> botPads=new List<Gamepad>();
@@ -10,11 +10,11 @@ namespace SbgSeats{
 #if TESTE
    var te=gameObject.AddComponent<Test>();te.Pl=this;te.Lob=lobby;
 #endif
-   Ctx.Log("1.4.0 carregado. F8 ou controle em 'Jogo local' no menu.");Application.logMessageReceived+=OnLog;}
+   Ctx.Log("1.5.0 carregado. F8 ou controle em 'Jogo local' no menu.");Application.logMessageReceived+=OnLog;}
   int errs;void OnLog(string m,string st,LogType t){if(t!=LogType.Exception||!Ctx.On||errs>=40)return;errs++;Ctx.Log("ERRO "+"Erro na partida (vez P"+(Ctx.Seat+1)+"): "+m+"\n"+(st.Length>900?st.Substring(0,900):st));}
   HoleData[] holes;public void Begin(List<Lobby.Entry> list,bool direct,HoleData[] maps){holes=maps;StartCoroutine(Go(list,direct));}
   IEnumerator Go(List<Lobby.Entry> list,bool direct){
-   if(direct)Cover.Show(holes);auto=direct;allAt=-1;Looks.Reset();StartCoroutine(Looks.Load());errs=0;Ctx.Reset();
+   if(direct)Cover.Show(holes);auto=direct;allAt=-1;BotBrain.Level=1;BotBrain.mix=UnityEngine.Random.Range(0,4);Looks.Reset();StartCoroutine(Looks.Load());errs=0;Ctx.Reset();
    for(int i=1;i<9;i++)Ctx.S[i]=null;
    begun=Time.unscaledTime;try{BNetworkManager.UpdateConnectionStatus(true);}catch(Exception e){Ctx.Log("ERRO offline: "+e);}
    LoadingScreen.Show(false);float t=Time.unscaledTime;yield return null;while(LoadingScreen.IsFadingScreenIn&&Time.unscaledTime-t<5)yield return null;
@@ -51,7 +51,7 @@ namespace SbgSeats{
    lobby.Tick(menu&&!started&&!LoadingScreen.IsVisible);
    if(!Ctx.On||!NetworkServer.active)return;
    if(!BNetworkManager.CurrentlyPlayingOffline){Ctx.Log("ERRO "+"sala online: jogo local desligado");End();return;}
-   Ctx.Drain();Ui(p1);Session();Views.Tick();Race.Tick();HudFix.Tick();Final.Tick();Ctx.JumboTick();
+   Ctx.Drain();Ui(p1);Session();Views.Tick();Race.Tick();HudFix.Tick();Final.Tick();Ctx.JumboTick();Summary();
    for(int i=1;i<9;i++){var s=Ctx.S[i];if(s!=null&&s.Brain!=null)s.Brain.Tick();}
    frames++;if(Time.unscaledTime>nextLog){Report();nextLog=Time.unscaledTime+15;}}
   void Session(){
@@ -70,6 +70,7 @@ namespace SbgSeats{
   void Report(){float dt=Time.unscaledTime-fpsAt;string t="cena="+SceneManager.GetActiveScene().name+" estado="+CourseManager.MatchState+" fps="+(frames/Mathf.Max(.1f,dt)).ToString("0")+" bots="+(BotBrain.Cost.Elapsed.TotalMilliseconds/Mathf.Max(1,frames)).ToString("0.0")+"ms ";BotBrain.Cost.Reset();frames=0;fpsAt=Time.unscaledTime;
    for(int i=0;i<9;i++){var p=i==0?GameManager.LocalPlayerInfo:(Ctx.S[i]!=null?Ctx.S[i].Info:null);if(i>0&&Ctx.S[i]==null)continue;t+="| P"+(i+1)+(i>0&&Ctx.S[i].Bot?"b":"")+" ";if(!p){t+="sem personagem ";continue;}CourseManager.PlayerState st;var b=p.AsGolfer.OwnBall;var h=GolfHoleManager.MainHole;t+=(p.AsGolfer.IsInitialized?"ok":"esperando")+" pos="+p.transform.position.ToString("0")+(b&&h?" bola-buraco="+(b.transform.position-h.transform.position).magnitude.ToString("0"):" sem bola")+(CourseManager.TryGetPlayerState(p,out st)?" tac="+st.courseStrokes+" pts="+st.courseScore:" fora do placar")+" "+p.AsGolfer.MatchResolution+(i>0&&Ctx.S[i].Brain!=null?" ["+Ctx.S[i].Brain.State+" t"+Ctx.S[i].Brain.Shots+" c"+Ctx.S[i].Brain.Boxes+" i"+Ctx.S[i].Brain.Used+" r"+Ctx.S[i].Brain.Rescues+"]":"")+" ";}
    Ctx.Log(t);Ctx.Log(Sounds.Report());}
+  bool wasEnded;void Summary(){bool e=CourseManager.MatchState==MatchState.Ended;if(e&&!wasEnded){int n=0,ok=0,rs=0,sh=0;for(int i=1;i<9;i++){var s=Ctx.S[i];if(s==null||s.Brain==null||!s.Info)continue;n++;if(s.Info.AsGolfer.MatchResolution==PlayerMatchResolution.Scored)ok++;rs+=s.Brain.Rescues;sh+=s.Brain.Shots;}if(n>0)Ctx.Log("RESUMO "+SceneManager.GetActiveScene().name+": "+ok+" de "+n+" bots terminaram, "+sh+" tacadas, "+rs+" resgates (somados), par "+CourseManager.GetCurrentHolePar());BotBrain.EndHole();}wasEnded=e;}
   void OnGUI(){if(Cover.On)return;try{Views.Draw();}catch(Exception e){Ctx.Once("desenho: "+e);}}
   void LateUpdate(){if(Ctx.On){Ctx.Drain();Sounds.Tick();}}
  }

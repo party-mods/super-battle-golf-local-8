@@ -9,7 +9,7 @@ namespace SbgSeats{
    yield return new WaitForSecondsRealtime(6);if(!File.Exists(Plan))yield break;Active=true;Application.runInBackground=true;InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
    var L=File.ReadAllLines(Plan).Where(x=>x.Trim().Length>0).ToList();File.Delete(Plan);Directory.CreateDirectory(Path.Combine(Root,"fotos"));
    while(pads.Count<8)pads.Add(InputSystem.AddDevice<Gamepad>("Local8Teste"+pads.Count));
-   foreach(var l in L){var a=l.Split(' ').Select(int.Parse).ToArray();run++;Ctx.Log("TESTE "+run+": "+a[0]+" telas, "+a[1]+" bots");
+   foreach(var l0 in L){var pt=l0.Split('|');var l=pt[0].Trim();Vote.Force=pt.Length>1?pt[1].Split(',').Select(x=>x.Trim()).ToArray():null;if(pt.Length>2){var lo=UnityEngine.Localization.Settings.LocalizationSettings.AvailableLocales.Locales.FirstOrDefault(x=>x.Identifier.Code.Equals(pt[2].Trim(),StringComparison.OrdinalIgnoreCase));Ctx.Log("idioma "+pt[2]+" "+(bool)lo+" de "+string.Join(" ",UnityEngine.Localization.Settings.LocalizationSettings.AvailableLocales.Locales.Select(x=>x.Identifier.Code)));if(lo)UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale=lo;yield return new WaitForSecondsRealtime(1);}var a=l.Split(' ').Select(int.Parse).ToArray();run++;Ctx.Log("TESTE "+run+": "+a[0]+" telas, "+a[1]+" bots");
     float t=Time.unscaledTime;while(!SingletonBehaviour<MainMenu>.HasInstance||LoadingScreen.IsVisible||!Lob.Ready){if(Time.unscaledTime-t>60){Ctx.Log("TESTE: menu nao voltou");Application.Quit();yield break;}yield return null;}
     yield return new WaitForSecondsRealtime(3);Lob.TestOpen();yield return new WaitForSecondsRealtime(1);
     for(int i=0;i<a[0];i++){yield return Press(i,GamepadButton.South);yield return new WaitForSecondsRealtime(.45f);}
@@ -27,7 +27,7 @@ namespace SbgSeats{
   bool fin,ended;IEnumerator Late(){yield return new WaitForSecondsRealtime(1);yield return Shot("final");}
   IEnumerator Press(int i,GamepadButton b){InputSystem.QueueStateEvent(pads[i],new GamepadState().WithButton(b));yield return null;yield return null;yield return null;InputSystem.QueueStateEvent(pads[i],new GamepadState());yield return null;yield return null;yield return null;}
   IEnumerator Shot(string n){yield return new WaitForEndOfFrame();try{var x=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);x.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0);x.Apply();File.WriteAllBytes(Path.Combine(Root,"fotos/"+run+"-"+(shot++).ToString("00")+"-"+n+".jpg"),ImageConversion.EncodeToJPG(x,82));Destroy(x);}catch(Exception e){Ctx.Once("foto: "+e.Message);}}
-  void Update(){if(Final.On&&!fin){fin=true;StartCoroutine(Late());}if(!Final.On)fin=false;if(!Active||!Ctx.On||P1==null||!NetworkServer.active)return;P1.Info=GameManager.LocalPlayerInfo;P1.Remotes.Clear();for(int i=1;i<9;i++)if(Ctx.S[i]!=null&&Ctx.S[i].Info)P1.Remotes.Add(Ctx.S[i].Info);P1.Brain.Tick();}
+  void Update(){if(Active&&Time.frameCount%60==0&&File.Exists(Path.Combine(Root,"Local8.para"))){File.Delete(Path.Combine(Root,"Local8.para"));Ctx.Log("TESTE parado");Application.Quit();}if(Final.On&&!fin){fin=true;StartCoroutine(Late());}if(!Final.On)fin=false;if(!Active||!Ctx.On||P1==null||!NetworkServer.active)return;P1.Info=GameManager.LocalPlayerInfo;P1.Remotes.Clear();for(int i=1;i<9;i++)if(Ctx.S[i]!=null&&Ctx.S[i].Info)P1.Remotes.Add(Ctx.S[i].Info);P1.Brain.Tick();}
  }
 }
 #endif

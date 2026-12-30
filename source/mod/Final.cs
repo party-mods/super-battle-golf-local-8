@@ -8,7 +8,7 @@ namespace SbgSeats{
   public static void Take(){var l=new List<Row>();for(int i=0;i<9;i++){var p=i==0?GameManager.LocalPlayerInfo:Ctx.S[i]!=null?Ctx.S[i].Info:null;CourseManager.PlayerState st;if(!p||!CourseManager.TryGetPlayerState(p,out st))continue;l.Add(new Row{Seat=i,Score=st.courseScore,Strokes=st.courseStrokes,Bot=i>0&&Ctx.S[i].Bot});}
    if(l.Count>1){last=l;saw=true;}}
   static string Nm(Row r){return (r.Bot?"Bot ":Ctx.T("Jogador ","Player "))+(r.Seat+1);}
-  static string St(Row r){return r.Strokes+Ctx.T(r.Strokes==1?" tacada":" tacadas",r.Strokes==1?" stroke":" strokes");}
+  static string St(Row r){if(!Ctx.Pt&&!Ctx.Cod.StartsWith("en"))return Ctx.T("Tacadas: ","Strokes: ")+r.Strokes;return r.Strokes+Ctx.T(r.Strokes==1?" tacada":" tacadas",r.Strokes==1?" stroke":" strokes");}
   static void Build(){
    root=new GameObject("Local8 final",typeof(Canvas),typeof(CanvasScaler));var cv=root.GetComponent<Canvas>();cv.renderMode=RenderMode.ScreenSpaceOverlay;cv.sortingOrder=32000;var sc=root.GetComponent<CanvasScaler>();sc.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;sc.referenceResolution=new Vector2(1920,1080);sc.matchWidthOrHeight=1;
    var b=(RectTransform)new GameObject("fundo",typeof(RectTransform)).transform;b.SetParent(root.transform,false);b.anchorMin=Vector2.zero;b.anchorMax=Vector2.one;b.offsetMin=b.offsetMax=Vector2.zero;Lobby.Fill(b,new Color(.05f,.14f,.24f,.97f));

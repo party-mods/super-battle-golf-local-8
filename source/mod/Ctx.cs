@@ -28,7 +28,8 @@ namespace SbgSeats{
   static int thread;static readonly HashSet<string> seen=new HashSet<string>();
   static System.IO.StreamWriter file;static int lines;
   public static bool Pt{get{try{var l=UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale;return l&&l.Identifier.Code.StartsWith("pt");}catch{return System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="pt";}}}
-  public static string T(string pt,string en){return Pt?pt:en;}
+  static string cod="en";static int codAt=-999;public static string Cod{get{if(Time.frameCount-codAt>30||codAt>Time.frameCount){codAt=Time.frameCount;try{var l=UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale;if(l)cod=l.Identifier.Code;}catch{}}return cod;}}
+  public static string T(string pt,string en){return Pt?pt:Cod.StartsWith("en")?en:Idiomas.Em(Cod,en);}
   public static void Log(string s){try{if(file==null)file=new System.IO.StreamWriter(System.IO.Path.Combine(BepInEx.Paths.BepInExRootPath,"Local8.log"),false){AutoFlush=true};if(lines++<6000)file.WriteLine(DateTime.Now.ToString("HH:mm:ss ")+s);}catch{}Debug.Log("[Local8] "+s);}
   public static void Once(string s){if(seen.Count<200&&seen.Add(s))Log("AVISO "+s);}
   public static void Reset(){On=false;Seat=0;expl=false;giants=0;real=null;queue.Clear();alive.Clear();filt.Clear();own.Clear();roots.Clear();thread=System.Threading.Thread.CurrentThread.ManagedThreadId;}

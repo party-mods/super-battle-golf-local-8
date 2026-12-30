@@ -4,6 +4,9 @@ namespace SbgSeats{
  public sealed class Vote{
   sealed class Opt{public string T,D="";public Sprite S;public Color C=new Color(.16f,.3f,.45f);public List<HoleData> H;}
   sealed class Card{public RectTransform R,P;public Image F,I;public TMP_Text N;}
+#if TESTE
+  public static string[] Force;
+#endif
   readonly GameObject root;readonly List<Lobby.Entry> who;readonly int bots;readonly List<HoleData> pool;readonly List<Opt> opt=new List<Opt>();readonly List<Card> cards=new List<Card>();readonly RectTransform cv;
   readonly TMP_Text title,foot;readonly Image[] mark;readonly TMP_Text[] markT;readonly int[] sel;readonly bool[] ok;readonly float[] rep,repY;
   static int count=3;static readonly int[] Sizes={1,3,5,9};float firstAt=-1,spinAt=-1,endAt=-1,nextHop,hop,openAt;int spin,win=-1,stage,cols;List<int> cast;Opt area;HoleData[] res;float cw,ch;
@@ -15,7 +18,7 @@ namespace SbgSeats{
   static int L(HoleData h){return Mathf.Clamp((int)h.Difficulty,0,2);}
   public static Sprite Shot(HoleData h){Sprite s=h.ScreenshotsThumbnail!=null?h.ScreenshotsThumbnail.FirstOrDefault(x=>x):null;return s?s:h.ParentCourse?h.ParentCourse.MenuBackground:null;}
   static Sprite AnyShot(List<HoleData> l){return Shot(l[UnityEngine.Random.Range(0,l.Count)]);}
-  static string Qt(int n){return n==1?Ctx.T("1 mapa","1 map"):n+Ctx.T(" mapas"," maps");}
+  static string Qt(int n){if(!Ctx.Pt&&!Ctx.Cod.StartsWith("en"))return Ctx.T("Mapas: ","Maps: ")+n;return n==1?Ctx.T("1 mapa","1 map"):n+Ctx.T(" mapas"," maps");}
   public Vote(Transform p,List<Lobby.Entry> l,int b,List<HoleData> all){
    who=l;bots=b;pool=all;sel=new int[l.Count];ok=new bool[l.Count];rep=new float[l.Count];repY=new float[l.Count];
    root=new GameObject("votacao",typeof(RectTransform));cv=(RectTransform)root.transform;cv.SetParent(p,false);cv.anchorMin=cv.anchorMax=cv.pivot=new Vector2(.5f,.5f);cv.sizeDelta=new Vector2(1920,1080);
@@ -27,6 +30,9 @@ namespace SbgSeats{
    if(opt.Count>11)opt.RemoveRange(11,opt.Count-11);opt.Add(new Opt{T=Ctx.T("Todas as áreas","All areas"),D=Qt(pool.Count),H=pool,S=AnyShot(pool)});Ctx.Log("areas: "+string.Join(", ",opt.Select(x=>x.T+"="+x.H.Count)));Show();}
   void Levels(){stage=1;opt.Clear();for(int i=0;i<3;i++){var h=area.H.Where(x=>L(x)==i).ToList();if(h.Count>0)opt.Add(new Opt{T=Lv[i],D=Qt(h.Count),H=h,S=AnyShot(h),C=LC[i]});}opt.Add(new Opt{T=Ctx.T("Misturado","Mixed"),D=Ctx.T("Fácil, médio e difícil","Easy, medium and hard"),H=area.H,S=AnyShot(area.H)});Show();}
   void Draw3(List<HoleData> from){stage=2;var l=new List<HoleData>();foreach(var g in new[]{from,area.H,pool}){var c=g.Where(x=>!l.Contains(x)).ToList();while(l.Count<count&&c.Count>0){int k=UnityEngine.Random.Range(0,c.Count);l.Add(c[k]);c.RemoveAt(k);}}
+#if TESTE
+   if(Force!=null){var fl=pool.Where(x=>Force.Contains(x.name)).ToList();if(fl.Count>0)l=fl;}
+#endif
    res=l.OrderBy(x=>L(x)).ToArray();opt.Clear();foreach(var h in res)opt.Add(new Opt{T=Name(h),D=Lv[L(h)],S=Shot(h),C=LC[L(h)]});Show();endAt=Time.unscaledTime+3.2f;}
   void Show(){
    foreach(var c in cards)UnityEngine.Object.Destroy(c.R.gameObject);cards.Clear();int n=opt.Count;cols=n<=4?n:n<=6?3:n<=8?4:n<=10?5:6;int rows=(n+cols-1)/cols;float gap=24;cw=Mathf.Min(404,(1700-gap*(cols-1))/cols);ch=rows==1?500:340;float x0=110+(1700-(cw*cols+gap*(cols-1)))/2;
@@ -39,7 +45,7 @@ namespace SbgSeats{
    int per=Mathf.Max(1,(int)((cw-24)/62));
    for(int i=0;i<mark.Length;i++){int k=stage==2?-1:i<who.Count?sel[i]:cast!=null?cast[i]:-1;mark[i].gameObject.SetActive(k>=0);if(k<0)continue;int q=n[k]++;var r=(RectTransform)mark[i].transform;var c=cards[k].R.anchoredPosition;r.anchoredPosition=new Vector2(c.x-cw/2+14+(q%per)*62,c.y-ch/2+48+(q/per)*42);bool v=i>=who.Count||ok[i];var col=i<who.Count?Lobby.Cor(i):new Color(.36f,.42f,.5f);col.a=v?1:.5f;mark[i].color=col;markT[i].alpha=v?1:.7f;}
    float left=firstAt<0?0:Mathf.Max(0,20-(Time.unscaledTime-firstAt));
-   foot.text=stage==2?Ctx.T("Preparando a partida...","Setting up the match..."):win>=0?Ctx.T("Escolhido: ","Picked: ")+opt[win].T:spinAt>=0?Ctx.T("Sorteando entre os votos...","Drawing from the votes..."):Ctx.T("Partida com ","Match with ")+Qt(count)+Ctx.T("  (LB/RB ou -/+ muda)     Direcional: escolher     A ou Enter: votar     B ou Esc: voltar","  (LB/RB or -/+ to change)     D-pad: choose     A or Enter: vote     B or Esc: back")+(firstAt>=0?Ctx.T("\nFecha em ","\nCloses in ")+Mathf.CeilToInt(left)+" s":"");}
+   foot.text=stage==2?Ctx.T("Preparando a partida...","Setting up the match..."):win>=0?Ctx.T("Escolhido: ","Picked: ")+opt[win].T:spinAt>=0?Ctx.T("Sorteando entre os votos...","Drawing from the votes..."):(Ctx.Pt||Ctx.Cod.StartsWith("en")?Ctx.T("Partida com ","Match with "):Ctx.T("Partida: ","Match: "))+Qt(count)+Ctx.T("  (LB/RB ou -/+ muda)     Direcional: escolher     A ou Enter: votar     B ou Esc: voltar","  (LB/RB or -/+ to change)     D-pad: choose     A or Enter: vote     B or Esc: back")+(firstAt>=0?Ctx.T("\nFecha em ","\nCloses in ")+Mathf.CeilToInt(left)+" s":"");}
   // 0 = segue, 1 = pronto, -1 = voltar
   public int Tick(){
    float t=Time.unscaledTime;

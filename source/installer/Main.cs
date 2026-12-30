@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Super Battle Golf: Local 8 installer")]
 [assembly: AssemblyDescription("Unofficial fan mod for Super Battle Golf")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
 
 // Adds BepInEx and the mod next to the game. No game file is changed: the mod patches the code in memory when the game starts.
 static class Core
@@ -87,6 +87,7 @@ class Window : Form
         take.SetBounds(288, 160, 250, 44); take.Text = Core.L("Remover o mod", "Uninstall"); take.FlatStyle = FlatStyle.Flat; take.Click += delegate { Run(Core.Remove); };
         state.SetBounds(24, 218, 514, 40); state.Text = dir.Text == "" ? Core.L("Não achei o jogo sozinho: clique em Procurar.", "Could not find the game: click Browse.") : "";
         Controls.AddRange(new Control[] { t, d, p, dir, browse, put, take, state });
+        Shown += delegate { Updater.Start(this, "super-battle-golf-local-8", "SuperBattleGolf-Local8-Installer.exe", Core.Pt, () => put.Enabled, m => { put.Enabled = take.Enabled = browse.Enabled = m == null; state.Text = m ?? ""; }); };
     }
     void Run(Action<string, Action<string>> o)
     {

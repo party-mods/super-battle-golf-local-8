@@ -4,12 +4,18 @@ namespace SbgSeats{
  public static class Nav{
   public const float C=2.4f;static readonly Dictionary<long,float> ground=new Dictionary<long,float>();static readonly Dictionary<long,bool> free=new Dictionary<long,bool>();static readonly Dictionary<long,byte>[] edge={new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>(),new Dictionary<long,byte>()};static readonly List<Vector3> bad=new List<Vector3>();
   static readonly Stopwatch sw=new Stopwatch();static int frame=-1;static int Mask{get{return GameManager.LayerSettings.PlayerGroundableMask;}}
-  public static void Clear(){ground.Clear();free.Clear();bad.Clear();foreach(var e in edge)e.Clear();}
+  public static void Clear(){wet=null;ground.Clear();free.Clear();bad.Clear();foreach(var e in edge)e.Clear();}
   public static void Bad(Vector3 p){foreach(var b in bad)if((b-p).sqrMagnitude<6)return;if(bad.Count<120)bad.Add(p);}
   static float BadCost(Vector3 p){float s=0;foreach(var b in bad){float d=(b-p).sqrMagnitude;if(d<20)s+=6;}return s;}
   public static bool Budget(){if(frame!=Time.frameCount){frame=Time.frameCount;sw.Reset();}return sw.Elapsed.TotalMilliseconds<5;}
+  // lagoas, lava e pocos dentro do mapa, e as areas em que a bola volta sozinha
+  static SecondaryOutOfBoundsHazard[] wet;static List<Collider> lose;static Bounds[] lb;
+  static void Load(){wet=UnityEngine.Object.FindObjectsByType<SecondaryOutOfBoundsHazard>(FindObjectsSortMode.None);lose=new List<Collider>();foreach(var t in UnityEngine.Object.FindObjectsByType<BallOutOfBoundsTrigger>(FindObjectsSortMode.None))lose.AddRange(t.GetComponentsInChildren<Collider>());lb=new Bounds[lose.Count];for(int i=0;i<lb.Length;i++)lb[i]=lose[i].bounds;Ctx.Log("perigos: "+wet.Length+" lagoas, "+lose.Count+" areas de volta");}
+  public static bool Wet(Vector3 p){if(wet==null)Load();foreach(var w in wet){if(!w||!w.isActiveAndEnabled)continue;var t=w.transform;if(p.y>t.position.y+.05f)continue;var l=t.InverseTransformPoint(p);var z=w.GetLocalHorizontalSize()/2;if(Mathf.Abs(l.x)<z.x&&Mathf.Abs(l.z)<z.y)return true;}return false;}
+  // a bola parada aqui volta para tras?
+  public static bool Lost(Vector3 p){if(Wet(p))return true;for(int i=0;i<lb.Length;i++){var d=p-lb[i].center;var e=lb[i].extents;if(d.x>e.x||d.x<-e.x||d.z>e.z||d.z<-e.z||d.y>e.y||d.y<-e.y)continue;var c=lose[i];if(!c||!c.enabled)continue;var mc=c as MeshCollider;if(mc&&!mc.convex||(c.ClosestPoint(p)-p).sqrMagnitude<.01f)return true;}return !BoundsManager.IsPointInLevelBoundsImmediate(p+Vector3.up*.2f);}
   static long K(int x,int z,int l){return ((long)(x&0x1FFFFF)<<42)|((long)(z&0x1FFFFF)<<21)|(uint)(l&0x1FFFFF);}
-  static bool Ok(Vector3 p){return p.y>MainOutOfBoundsHazard.Height+.3f&&BoundsManager.IsPointInLevelBoundsImmediate(p+Vector3.up*.5f);}
+  static bool Ok(Vector3 p){return p.y>MainOutOfBoundsHazard.Height+.3f&&!Wet(p+Vector3.down*.25f)&&BoundsManager.IsPointInLevelBoundsImmediate(p+Vector3.up*.5f);}
   static float Down(float x,float z,float top,float len){RaycastHit h;if(!Physics.Raycast(new Vector3(x,top,z),Vector3.down,out h,len,Mask,QueryTriggerInteraction.Ignore)||h.normal.y<.62f||h.collider.GetComponentInParent<PlayerInfo>())return float.NaN;return Ok(h.point)?h.point.y:float.NaN;}
   // piso da celula, chegando de um piso na altura "from"
   static float Floor(int x,int z,float from){long k=K(x,z,Mathf.RoundToInt(from/1.5f));float v;if(ground.TryGetValue(k,out v))return v;v=Down(x*C,z*C,from+2.7f,13);ground[k]=v;return v;}

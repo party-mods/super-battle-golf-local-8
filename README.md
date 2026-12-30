@@ -27,10 +27,10 @@ Windows may show a blue "unknown publisher" warning because the file is not sign
 - **Same rules for everyone.** Each player has their own camera, HUD, items, physics and score, like player 1.
 - **Join screen:** press A to join, LB/RB to add bots.
 - **Map voting:** vote for the area, then for the difficulty (easy, medium, hard or mixed). The maps are drawn at random. Choose 1, 3, 5 or 9 maps.
-- **Bots (beta, still being tested)** that fill empty seats without taking up a screen. They plan their shots, pick up item boxes, use items and finish holes, but they still make odd moves, and when they get stuck they may be moved to their ball.
+- **Bots (beta, still being tested)** that fill empty seats without taking up a screen. They play like average people, not machines: each has its own style (regular, troublemaker, reckless or calm), misses power and direction, and sometimes hits a terrible shot. They ease off when they get ahead of you. When they get stuck they may be moved to their ball, and lava maps are still hard for them.
 - **Match details:** player colours, race position and standings on screen. Each player gets a different look, picked from the cosmetics you already own.
 - **Final standings:** a podium screen at the end of the match.
-- **English and Portuguese.** Portuguese if the game is in Portuguese, English for any other language.
+- **Every language of the game.** The mod follows the language set in the game. The translations were made with the help of AI and not reviewed by native speakers, so corrections are welcome: [open an issue](../../issues/new) or see [the texts](source/languages/translations.txt).
 
 ## Controls on the join screen
 
@@ -49,6 +49,7 @@ Windows may show a blue "unknown publisher" warning because the file is not sign
 - Splitting the screen is heavy. With 2 or more screens the mod lowers the render resolution, and with 3 or more it also cuts shadows and distant detail.
 - Real players tested so far: 2 controllers and 6 bots. 4 and 8 screens were only tested with automatic players, on a laptop: about 25 to 30 FPS with 4 screens and 13 to 19 FPS with 8, before the latest speed work. More people at once still needs testing, so reports are welcome.
 - A game update can break the mod until it is updated.
+- When it opens, the installer checks this page for a newer version and updates itself. It sends nothing about your PC.
 - If something breaks, open an issue and attach `BepInEx/Local8.log` from the game folder.
 
 ## Contributing
@@ -79,8 +80,9 @@ Nenhum arquivo do jogo é alterado. Para tirar, abra o instalador de novo e cliq
 - **Até 8 jogadores em tela dividida**, com controles. Um deles pode usar teclado e mouse.
 - **Mesmas regras para todos:** cada um com câmera, HUD, itens, física e pontuação como os do jogador 1.
 - **Votação de mapas:** primeiro a área, depois a dificuldade. Os mapas são sorteados. Dá para jogar 1, 3, 5 ou 9.
-- **Bots (ainda em teste)** que completam as vagas sem ocupar uma tela. Eles calculam a tacada, pegam caixas, usam itens e terminam o buraco, mas ainda fazem jogadas estranhas e, quando ficam presos, podem ser levados até a bola.
+- **Bots (ainda em teste)** que completam as vagas sem ocupar uma tela. Jogam como gente comum: cada um tem um jeito (comum, briguento, afobado ou calmo), erra força e direção e às vezes faz uma tacada feia. Quando passam na sua frente, aliviam. Quando ficam presos, podem ser levados até a bola, e os mapas de lava ainda são difíceis para eles.
 - **Classificação final:** uma tela com pódio no fim da partida.
+- **Todos os idiomas do jogo:** o mod segue o idioma do jogo. As traduções foram feitas com ajuda de IA, sem revisão de falantes nativos.
 
 ## Bom saber
 

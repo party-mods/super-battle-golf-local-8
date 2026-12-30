@@ -1,0 +1,664 @@
+# Texts of the mod, one per line, in the same order in every language. First block = English. Codes are the game's own.
+#keys
+Loading
+Local game
+A or Enter: stay in the lobby     B or Esc: back to the menu
+Final standings
+Player 
+Strokes: 
+A or Enter: join     B or Esc: leave     LB/RB or -/+: bots     Y or Tab: change start     Start or F5: play
+Press A
+Duplicate controller ignored. If it is another person, press A again
+Controller
+Add one more player or bot
+First to press is player 1
+Start: driving range, player 1 sets up the match
+Start: vote for maps
+Keyboard & mouse
+Driving range
+Standings\n
+in the hole
+ (above)
+Hole 
+Your ball 
+  (LB/RB or -/+ to change)     D-pad: choose     A or Enter: vote     B or Esc: back
+Maps: 
+: vote for the difficulty
+Hard
+Picked: 
+Easy
+Easy, medium and hard
+Maps drawn
+Mixed
+Medium
+Match: 
+Setting up the match...
+Drawing from the votes...
+All areas
+Vote for the area
+\nCloses in 
+Bot (beta)
+#fr
+Chargement
+Partie locale
+A ou Entrée : rester dans le salon     B ou Échap : retour au menu
+Classement final
+Joueur 
+Coups : 
+A ou Entrée : rejoindre     B ou Échap : quitter     LB/RB ou -/+ : bots     Y ou Tab : type de départ     Start ou F5 : jouer
+Appuyez sur A
+Manette en double ignorée. Si c'est une autre personne, appuyez encore sur A
+Manette
+Ajoutez un joueur ou un bot
+Le premier à appuyer est le joueur 1
+Start : practice, le joueur 1 prépare la partie
+Start : vote pour les parcours
+Clavier et souris
+Practice
+Classement\n
+dans le trou
+ (au-dessus)
+Trou 
+Votre balle 
+  (LB/RB ou -/+ pour changer)     Croix : choisir     A ou Entrée : voter     B ou Échap : retour
+Parcours : 
+ : votez pour la difficulté
+Difficile
+Choisi : 
+Facile
+Facile, moyen et difficile
+Parcours tirés au sort
+Mélangé
+Moyen
+Partie - 
+Préparation de la partie...
+Tirage parmi les votes...
+Toutes les zones
+Votez pour la zone
+\nFin du vote dans 
+Bot (bêta)
+#de
+Lädt
+Lokales Spiel
+A oder Enter: in der Lobby bleiben     B oder Esc: zum Menü
+Endstand
+Spieler 
+Schläge: 
+A oder Enter: beitreten     B oder Esc: verlassen     LB/RB oder -/+: Bots     Y oder Tab: Startart     Start oder F5: spielen
+A drücken
+Doppelter Controller ignoriert. Falls es eine andere Person ist, noch einmal A drücken
+Controller
+Noch ein Spieler oder Bot fehlt
+Wer zuerst drückt, ist Spieler 1
+Start: Driving Range, Spieler 1 richtet das Spiel ein
+Start: über die Karten abstimmen
+Tastatur und Maus
+Driving Range
+Rangliste\n
+im Loch
+ (oben)
+Loch 
+Dein Ball 
+  (LB/RB oder -/+ zum Ändern)     Steuerkreuz: wählen     A oder Enter: abstimmen     B oder Esc: zurück
+Karten: 
+: Schwierigkeit wählen
+Schwer
+Gewählt: 
+Leicht
+Leicht, mittel und schwer
+Ausgeloste Karten
+Gemischt
+Mittel
+Spiel - 
+Spiel wird vorbereitet...
+Auslosung aus den Stimmen...
+Alle Gebiete
+Stimmt über das Gebiet ab
+\nEndet in 
+Bot (Beta)
+#it
+Caricamento
+Partita locale
+A o Invio: resta nella lobby     B o Esc: torna al menu
+Classifica finale
+Giocatore 
+Colpi: 
+A o Invio: entra     B o Esc: esci     LB/RB o -/+: bot     Y o Tab: cambia inizio     Start o F5: gioca
+Premi A
+Controller doppio ignorato. Se è un'altra persona, premi di nuovo A
+Controller
+Aggiungi un altro giocatore o bot
+Il primo che preme è il giocatore 1
+Start: campo pratica, il giocatore 1 prepara la partita
+Start: vota le mappe
+Tastiera e mouse
+Campo pratica
+Classifica\n
+in buca
+ (sopra)
+Buca 
+La tua palla 
+  (LB/RB o -/+ per cambiare)     Croce: scegli     A o Invio: vota     B o Esc: indietro
+Mappe: 
+: vota la difficoltà
+Difficile
+Scelto: 
+Facile
+Facile, medio e difficile
+Mappe estratte
+Misto
+Medio
+Partita - 
+Preparazione della partita...
+Estrazione tra i voti...
+Tutte le aree
+Vota l'area
+\nChiude tra 
+Bot (beta)
+#es
+Cargando
+Partida local
+A o Enter: seguir en la sala     B o Esc: volver al menú
+Clasificación final
+Jugador 
+Golpes: 
+A o Enter: entrar     B o Esc: salir     LB/RB o -/+: bots     Y o Tab: cambiar inicio     Start o F5: jugar
+Pulsa A
+Mando repetido ignorado. Si es otra persona, pulsa A otra vez
+Mando
+Añade otro jugador o bot
+El primero en pulsar es el jugador 1
+Start: campo de prácticas, el jugador 1 prepara la partida
+Start: votar los mapas
+Teclado y ratón
+Campo de prácticas
+Clasificación\n
+en el hoyo
+ (arriba)
+Hoyo 
+Tu bola 
+  (LB/RB o -/+ para cambiar)     Cruceta: elegir     A o Enter: votar     B o Esc: volver
+Mapas: 
+: vota la dificultad
+Difícil
+Elegido: 
+Fácil
+Fácil, medio y difícil
+Mapas sorteados
+Mezclado
+Medio
+Partida - 
+Preparando la partida...
+Sorteando entre los votos...
+Todas las zonas
+Vota la zona
+\nCierra en 
+Bot (beta)
+#ja
+ロード中
+ローカルゲーム
+A / Enter: ロビーに残る     B / Esc: メニューに戻る
+最終順位
+プレイヤー 
+打数: 
+A / Enter: 参加     B / Esc: 抜ける     LB/RB、-/+: ボット     Y / Tab: 開始方法     Start / F5: プレイ
+Aを押す
+同じコントローラーを無視しました。別の人なら、もう一度Aを押してください
+コントローラー
+プレイヤーかボットをもう1人追加してください
+最初に押した人がプレイヤー1です
+Start: 練習場で、プレイヤー1が試合を設定
+Start: マップに投票
+キーボードとマウス
+練習場
+順位\n
+カップイン
+ (上)
+ホール 
+あなたのボール 
+  (LB/RB、-/+ で変更)     十字キー: 選択     A / Enter: 投票     B / Esc: 戻る
+マップ数: 
+: 難易度に投票
+難しい
+決定: 
+簡単
+簡単・普通・難しい
+抽選されたマップ
+ミックス
+普通
+試合 - 
+試合を準備中...
+投票から抽選中...
+すべてのエリア
+エリアに投票
+\n締め切りまで 
+ボット (ベータ)
+#ko
+불러오는 중
+로컬 게임
+A / Enter: 로비에 남기     B / Esc: 메뉴로 돌아가기
+최종 순위
+플레이어 
+타수: 
+A / Enter: 참가     B / Esc: 나가기     LB/RB, -/+: 봇     Y / Tab: 시작 방식     Start / F5: 플레이
+A를 누르세요
+중복된 컨트롤러를 무시했습니다. 다른 사람이라면 A를 다시 누르세요
+컨트롤러
+플레이어나 봇을 한 명 더 추가하세요
+먼저 누른 사람이 플레이어 1입니다
+Start: 연습장에서 플레이어 1이 경기를 설정
+Start: 맵 투표
+키보드와 마우스
+연습장
+순위\n
+홀인
+ (위)
+홀 
+내 공 
+  (LB/RB, -/+ 로 변경)     십자키: 선택     A / Enter: 투표     B / Esc: 뒤로
+맵: 
+: 난이도 투표
+어려움
+선택: 
+쉬움
+쉬움, 보통, 어려움
+추첨된 맵
+섞기
+보통
+경기 - 
+경기 준비 중...
+투표에서 추첨 중...
+모든 지역
+지역에 투표하세요
+\n마감까지 
+봇 (베타)
+#zh-CN
+加载中
+本地游戏
+A / Enter：留在大厅     B / Esc：返回菜单
+最终排名
+玩家 
+杆数：
+A / Enter：加入     B / Esc：离开     LB/RB、-/+：机器人     Y / Tab：开始方式     Start / F5：开始
+按 A
+已忽略重复的手柄。如果是另一个人，请再按一次 A
+手柄
+请再添加一名玩家或机器人
+最先按键的是玩家 1
+Start：练习场，由玩家 1 设置比赛
+Start：投票选择地图
+键盘和鼠标
+练习场
+排名\n
+已进洞
+（上方）
+球洞 
+你的球 
+（LB/RB、-/+ 更改）     方向键：选择     A / Enter：投票     B / Esc：返回
+地图：
+：投票选择难度
+困难
+已选：
+简单
+简单、中等和困难
+抽中的地图
+混合
+中等
+比赛 - 
+正在准备比赛...
+正在从投票中抽取...
+所有区域
+投票选择区域
+\n剩余 
+机器人（测试版）
+#zh-TW
+載入中
+本機遊戲
+A / Enter：留在大廳     B / Esc：返回選單
+最終排名
+玩家 
+桿數：
+A / Enter：加入     B / Esc：離開     LB/RB、-/+：機器人     Y / Tab：開始方式     Start / F5：開始
+按 A
+已忽略重複的手把。如果是另一個人，請再按一次 A
+手把
+請再加入一名玩家或機器人
+最先按鍵的是玩家 1
+Start：練習場，由玩家 1 設定比賽
+Start：投票選擇地圖
+鍵盤和滑鼠
+練習場
+排名\n
+已進洞
+（上方）
+球洞 
+你的球 
+（LB/RB、-/+ 更改）     方向鍵：選擇     A / Enter：投票     B / Esc：返回
+地圖：
+：投票選擇難度
+困難
+已選：
+簡單
+簡單、中等和困難
+抽中的地圖
+混合
+中等
+比賽 - 
+正在準備比賽...
+正在從投票中抽取...
+所有區域
+投票選擇區域
+\n剩餘 
+機器人（測試版）
+#ru
+Загрузка
+Локальная игра
+A или Enter: остаться в лобби     B или Esc: в меню
+Итоговая таблица
+Игрок 
+Удары: 
+A или Enter: войти     B или Esc: выйти     LB/RB или -/+: боты     Y или Tab: вид старта     Start или F5: играть
+Нажмите A
+Повторный геймпад пропущен. Если это другой человек, нажмите A ещё раз
+Геймпад
+Добавьте ещё игрока или бота
+Кто нажмёт первым, тот игрок 1
+Start: тренировочное поле, матч настраивает игрок 1
+Start: голосование за карты
+Клавиатура и мышь
+Тренировочное поле
+Таблица\n
+в лунке
+ (выше)
+Лунка 
+Ваш мяч 
+  (LB/RB или -/+: изменить)     Крестовина: выбор     A или Enter: голос     B или Esc: назад
+Карты: 
+: голосуйте за сложность
+Сложно
+Выбрано: 
+Легко
+Легко, средне и сложно
+Выпавшие карты
+Вперемешку
+Средне
+Матч - 
+Подготовка матча...
+Выбираем из голосов...
+Все зоны
+Голосуйте за зону
+\nОсталось 
+Бот (бета)
+#uk
+Завантаження
+Локальна гра
+A або Enter: лишитися в лобі     B або Esc: до меню
+Підсумкова таблиця
+Гравець 
+Удари: 
+A або Enter: увійти     B або Esc: вийти     LB/RB або -/+: боти     Y або Tab: вид старту     Start або F5: грати
+Натисніть A
+Повторний геймпад пропущено. Якщо це інша людина, натисніть A ще раз
+Геймпад
+Додайте ще гравця або бота
+Хто натисне першим, той гравець 1
+Start: тренувальне поле, матч налаштовує гравець 1
+Start: голосування за карти
+Клавіатура й миша
+Тренувальне поле
+Таблиця\n
+у лунці
+ (вище)
+Лунка 
+Ваш м'яч 
+  (LB/RB або -/+: змінити)     Хрестовина: вибір     A або Enter: голос     B або Esc: назад
+Карти: 
+: голосуйте за складність
+Складно
+Обрано: 
+Легко
+Легко, середньо й складно
+Обрані карти
+Упереміш
+Середньо
+Матч - 
+Підготовка матчу...
+Обираємо з голосів...
+Усі зони
+Голосуйте за зону
+\nЗалишилося 
+Бот (бета)
+#pl
+Ładowanie
+Gra lokalna
+A lub Enter: zostań w poczekalni     B lub Esc: powrót do menu
+Klasyfikacja końcowa
+Gracz 
+Uderzenia: 
+A lub Enter: dołącz     B lub Esc: wyjdź     LB/RB lub -/+: boty     Y lub Tab: rodzaj startu     Start lub F5: graj
+Naciśnij A
+Pominięto powtórzony kontroler. Jeśli to inna osoba, naciśnij A jeszcze raz
+Kontroler
+Dodaj jeszcze jednego gracza lub bota
+Kto pierwszy naciśnie, jest graczem 1
+Start: strzelnica golfowa, gracz 1 ustawia mecz
+Start: głosowanie na mapy
+Klawiatura i mysz
+Strzelnica golfowa
+Klasyfikacja\n
+w dołku
+ (wyżej)
+Dołek 
+Twoja piłka 
+  (LB/RB lub -/+: zmiana)     Krzyżak: wybór     A lub Enter: głosuj     B lub Esc: wstecz
+Mapy: 
+: głosuj na trudność
+Trudny
+Wybrano: 
+Łatwy
+Łatwy, średni i trudny
+Wylosowane mapy
+Mieszany
+Średni
+Mecz - 
+Przygotowywanie meczu...
+Losowanie spośród głosów...
+Wszystkie obszary
+Głosuj na obszar
+\nKoniec za 
+Bot (beta)
+#tr
+Yükleniyor
+Yerel oyun
+A veya Enter: lobide kal     B veya Esc: menüye dön
+Son sıralama
+Oyuncu 
+Vuruş: 
+A veya Enter: katıl     B veya Esc: ayrıl     LB/RB veya -/+: botlar     Y veya Tab: başlangıç türü     Start veya F5: oyna
+A'ya bas
+Yinelenen oyun kolu yok sayıldı. Başka biriyse A'ya tekrar bas
+Oyun kolu
+Bir oyuncu veya bot daha ekle
+İlk basan 1. oyuncudur
+Start: antrenman sahası, maçı 1. oyuncu ayarlar
+Start: haritaları oyla
+Klavye ve fare
+Antrenman sahası
+Sıralama\n
+delikte
+ (yukarıda)
+Delik 
+Topun 
+  (LB/RB veya -/+: değiştir)     Yön tuşları: seç     A veya Enter: oy ver     B veya Esc: geri
+Harita: 
+: zorluğu oyla
+Zor
+Seçilen: 
+Kolay
+Kolay, orta ve zor
+Seçilen haritalar
+Karışık
+Orta
+Maç - 
+Maç hazırlanıyor...
+Oylar arasından seçiliyor...
+Tüm bölgeler
+Bölge için oy ver
+\nKalan süre: 
+Bot (beta)
+#id
+Memuat
+Permainan lokal
+A atau Enter: tetap di lobi     B atau Esc: kembali ke menu
+Peringkat akhir
+Pemain 
+Pukulan: 
+A atau Enter: gabung     B atau Esc: keluar     LB/RB atau -/+: bot     Y atau Tab: jenis awal     Start atau F5: main
+Tekan A
+Kontroler ganda diabaikan. Jika itu orang lain, tekan A lagi
+Kontroler
+Tambahkan satu pemain atau bot lagi
+Yang pertama menekan adalah pemain 1
+Start: lapangan latihan, pemain 1 mengatur pertandingan
+Start: pilih peta lewat suara
+Keyboard dan mouse
+Lapangan latihan
+Peringkat\n
+masuk lubang
+ (di atas)
+Lubang 
+Bolamu 
+  (LB/RB atau -/+: ubah)     D-pad: pilih     A atau Enter: beri suara     B atau Esc: kembali
+Peta: 
+: pilih tingkat kesulitan
+Sulit
+Terpilih: 
+Mudah
+Mudah, sedang, dan sulit
+Peta hasil undian
+Campuran
+Sedang
+Pertandingan - 
+Menyiapkan pertandingan...
+Mengundi dari suara...
+Semua area
+Pilih area
+\nDitutup dalam 
+Bot (beta)
+#ms
+Memuatkan
+Permainan setempat
+A atau Enter: kekal di lobi     B atau Esc: kembali ke menu
+Kedudukan akhir
+Pemain 
+Pukulan: 
+A atau Enter: sertai     B atau Esc: keluar     LB/RB atau -/+: bot     Y atau Tab: jenis mula     Start atau F5: main
+Tekan A
+Alat kawalan berganda diabaikan. Jika orang lain, tekan A sekali lagi
+Alat kawalan
+Tambah seorang lagi pemain atau bot
+Yang pertama menekan ialah pemain 1
+Start: padang latihan, pemain 1 menetapkan perlawanan
+Start: undi peta
+Papan kekunci dan tetikus
+Padang latihan
+Kedudukan\n
+masuk lubang
+ (di atas)
+Lubang 
+Bola anda 
+  (LB/RB atau -/+: tukar)     D-pad: pilih     A atau Enter: undi     B atau Esc: kembali
+Peta: 
+: undi tahap kesukaran
+Sukar
+Dipilih: 
+Mudah
+Mudah, sederhana dan sukar
+Peta yang dicabut
+Campuran
+Sederhana
+Perlawanan - 
+Menyediakan perlawanan...
+Mencabut undian...
+Semua kawasan
+Undi kawasan
+\nTamat dalam 
+Bot (beta)
+#vi
+Đang tải
+Chơi cục bộ
+A hoặc Enter: ở lại sảnh     B hoặc Esc: về menu
+Xếp hạng chung cuộc
+Người chơi 
+Số gậy: 
+A hoặc Enter: vào     B hoặc Esc: ra     LB/RB hoặc -/+: bot     Y hoặc Tab: kiểu bắt đầu     Start hoặc F5: chơi
+Nhấn A
+Đã bỏ qua tay cầm trùng. Nếu là người khác, hãy nhấn A lần nữa
+Tay cầm
+Thêm một người chơi hoặc bot nữa
+Ai nhấn trước là người chơi 1
+Start: sân tập, người chơi 1 thiết lập trận đấu
+Start: bỏ phiếu chọn bản đồ
+Bàn phím và chuột
+Sân tập
+Xếp hạng\n
+vào lỗ
+ (phía trên)
+Lỗ 
+Bóng của bạn 
+  (LB/RB hoặc -/+: đổi)     D-pad: chọn     A hoặc Enter: bỏ phiếu     B hoặc Esc: quay lại
+Bản đồ: 
+: bỏ phiếu độ khó
+Khó
+Đã chọn: 
+Dễ
+Dễ, vừa và khó
+Bản đồ được chọn
+Hỗn hợp
+Vừa
+Trận đấu - 
+Đang chuẩn bị trận đấu...
+Đang rút thăm từ các phiếu...
+Tất cả khu vực
+Bỏ phiếu chọn khu vực
+\nKết thúc sau 
+Bot (beta)
+#th
+กำลังโหลด
+เกมในเครื่อง
+A หรือ Enter: อยู่ในล็อบบี้     B หรือ Esc: กลับเมนู
+อันดับสุดท้าย
+ผู้เล่น 
+จำนวนตี: 
+A หรือ Enter: เข้าร่วม     B หรือ Esc: ออก     LB/RB หรือ -/+: บอท     Y หรือ Tab: วิธีเริ่ม     Start หรือ F5: เล่น
+กด A
+ข้ามจอยที่ซ้ำกัน ถ้าเป็นคนอื่น ให้กด A อีกครั้ง
+จอย
+เพิ่มผู้เล่นหรือบอทอีกหนึ่ง
+คนที่กดก่อนคือผู้เล่น 1
+Start: สนามซ้อม ผู้เล่น 1 ตั้งค่าแมตช์
+Start: โหวตแผนที่
+คีย์บอร์ดและเมาส์
+สนามซ้อม
+อันดับ\n
+ลงหลุมแล้ว
+ (ด้านบน)
+หลุม 
+ลูกของคุณ 
+  (LB/RB หรือ -/+: เปลี่ยน)     D-pad: เลือก     A หรือ Enter: โหวต     B หรือ Esc: กลับ
+แผนที่: 
+: โหวตความยาก
+ยาก
+เลือกแล้ว: 
+ง่าย
+ง่าย ปานกลาง และยาก
+แผนที่ที่สุ่มได้
+ผสม
+ปานกลาง
+แมตช์ - 
+กำลังเตรียมแมตช์...
+กำลังสุ่มจากผลโหวต...
+ทุกพื้นที่
+โหวตพื้นที่
+\nปิดใน 
+บอท (เบต้า)
