@@ -10,10 +10,10 @@ namespace SbgSeats{
   // jeitos de jogar: 0 comum, 1 briguento (caixas e itens), 2 afobado (forte e torto), 3 calmo (devagar e certo)
   public static int mix;public readonly int style;
   // nivel geral: sobe o erro quando os bots passam na frente das pessoas, e baixa quando ficam para tras
-  public static float Level=1;static bool Human(int i){return i==0||Ctx.S[i]!=null&&!Ctx.S[i].Bot;}static PlayerInfo Who(int i){return i==0?GameManager.LocalPlayerInfo:Ctx.S[i]!=null?Ctx.S[i].Info:null;}
-  float Mult{get{var h=GolfHoleManager.MainHole;var mb=s.Info?s.Info.AsGolfer.OwnBall:null;if(!h||!mb)return Level;float best=1e9f;for(int i=0;i<9;i++){if(i==s.Index||!Human(i))continue;var p=Who(i);if(!p||!p.AsGolfer)continue;if(p.AsGolfer.MatchResolution==PlayerMatchResolution.Scored)return Level*.8f;if(p.AsGolfer.OwnBall)best=Mathf.Min(best,(p.AsGolfer.OwnBall.transform.position-h.transform.position).magnitude);}
-    return Level*(best<1e8f&&(mb.transform.position-h.transform.position).magnitude+20<best?1.35f:1);}}
-  public static void EndHole(){int a=int.MaxValue,n=0,ahead=0,o;for(int i=0;i<9;i++)if(Human(i)&&Race.Order.TryGetValue(i,out o))a=Mathf.Min(a,o);for(int i=1;i<9;i++)if(Ctx.S[i]!=null&&Ctx.S[i].Bot){n++;if(Race.Order.TryGetValue(i,out o)&&o<a)ahead++;}if(n==0)return;float f=(float)ahead/n;Level=Mathf.Clamp(Level*(f>.5f?1.22f:f<.25f?.87f:1),.65f,1.5f);Ctx.Log("nivel dos bots: "+ahead+" de "+n+" chegaram antes das pessoas, erro agora x"+Level.ToString("0.00"));}
+  public static float Level=1;static int diff=-1;static readonly float[] mult={1.5f,1,.55f};public static int Diff{get{if(diff<0)diff=Mathf.Clamp(PlayerPrefs.GetInt("Local8.bots",1),0,2);return diff;}set{diff=(value+3)%3;PlayerPrefs.SetInt("Local8.bots",diff);}}static float Now{get{return Level*mult[Diff];}}static bool Human(int i){return i==0||Ctx.S[i]!=null&&!Ctx.S[i].Bot;}static PlayerInfo Who(int i){return i==0?GameManager.LocalPlayerInfo:Ctx.S[i]!=null?Ctx.S[i].Info:null;}
+  float Mult{get{var h=GolfHoleManager.MainHole;var mb=s.Info?s.Info.AsGolfer.OwnBall:null;if(!h||!mb)return Now;float best=1e9f;for(int i=0;i<9;i++){if(i==s.Index||!Human(i))continue;var p=Who(i);if(!p||!p.AsGolfer)continue;if(p.AsGolfer.MatchResolution==PlayerMatchResolution.Scored)return Now*.8f;if(p.AsGolfer.OwnBall)best=Mathf.Min(best,(p.AsGolfer.OwnBall.transform.position-h.transform.position).magnitude);}
+    return Now*(best<1e8f&&(mb.transform.position-h.transform.position).magnitude+20<best?(Diff==2?1.1f:1.35f):1);}}
+  public static void EndHole(){int a=int.MaxValue,n=0,ahead=0,o;for(int i=0;i<9;i++)if(Human(i)&&Race.Order.TryGetValue(i,out o))a=Mathf.Min(a,o);for(int i=1;i<9;i++)if(Ctx.S[i]!=null&&Ctx.S[i].Bot){n++;if(Race.Order.TryGetValue(i,out o)&&o<a)ahead++;}if(n==0)return;float f=(float)ahead/n;if(Diff!=2||f>.8f)Level=Mathf.Clamp(Level*(f>.5f?1.22f:f<.25f?.87f:1),.65f,1.5f);Ctx.Log("nivel dos bots: "+ahead+" de "+n+" chegaram antes das pessoas, erro agora x"+Now.ToString("0.00")+", dificuldade "+Diff);}
   float emoUntil,oopsAt;bool emo,oops;PlayerInfo prey;void Emo(PlayerInfo me,Emote e,float now,float sec){if(emo||now<oopsAt)return;emo=true;emoUntil=now+sec;oopsAt=now+12;me.SetEmoteToPlay(e);}
   static Vector3 Flat(Vector3 v){v.y=0;return v;}
   float Rnd(float a){return (float)(r.NextDouble()*2-1)*a;}
@@ -105,7 +105,11 @@ namespace SbgSeats{
   void Run(){
    var info=s.Info;if(!info||!info.AsGolfer||!info.AsGolfer.IsInitialized||!info.Movement){Idle("esperando");return;}
    var g=info.AsGolfer;var ball=g.OwnBall;var hole=GolfHoleManager.MainHole;var st=CourseManager.MatchState;float now=Time.time;
-   if(SingletonBehaviour<DrivingRangeManager>.HasInstance||!ball||!hole||g.IsMatchResolved||info.AsSpectator.IsSpectating||(st!=MatchState.Ongoing&&st!=MatchState.CountingDownToEnd&&st!=MatchState.Overtime)){Idle("parado");return;}
+   if(SingletonBehaviour<DrivingRangeManager>.HasInstance||!ball||!hole||g.IsMatchResolved||info.AsSpectator.IsSpectating||(st!=MatchState.Ongoing&&st!=MatchState.CountingDownToEnd&&st!=MatchState.Overtime)){Idle("parado");
+#if TESTE
+    if(!s.Bot&&info.AsSpectator.IsSpectating&&now%4<.15f)InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.RightShoulder));
+#endif
+    return;}
    if(info.Movement.IsRespawningOrDrowning||!info.Movement.IsVisible){if(now-deadAt>4){Trap(info,ball,now);falls++;Nav.Bad(lastSafe);deadAt=now;}planned=false;DropBox(false);Idle("renascendo");return;}
    if(info.Movement.IsKnockedOutOrRecovering){Trap(info,ball,now);Idle("caido");return;}
    lastSafe=info.transform.position;

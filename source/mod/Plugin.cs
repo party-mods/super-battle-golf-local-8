@@ -1,7 +1,7 @@
 using System;using System.Collections;using System.Collections.Generic;using System.Linq;using BepInEx;using Cysharp.Threading.Tasks;using Mirror;using UnityEngine;using UnityEngine.EventSystems;using UnityEngine.InputSystem;using UnityEngine.InputSystem.UI;using UnityEngine.InputSystem.Utilities;using UnityEngine.SceneManagement;
 [assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
 namespace SbgSeats{
- [BepInPlugin("local8.sbg","Jogo local ate 8 - Super Battle Golf","1.5.0")]
+ [BepInPlugin("local8.sbg","Jogo local ate 8 - Super Battle Golf","1.6.0")]
  public sealed class Plugin:BaseUnityPlugin{
   Lobby lobby;bool started,auto,wasMenu;float allAt=-1,nextLog,begun;readonly float[] tryAt=new float[9];InputDevice[] p1;int frames;float fpsAt;
   static readonly List<Gamepad> botPads=new List<Gamepad>();
@@ -10,11 +10,11 @@ namespace SbgSeats{
 #if TESTE
    var te=gameObject.AddComponent<Test>();te.Pl=this;te.Lob=lobby;
 #endif
-   Ctx.Log("1.5.0 carregado. F8 ou controle em 'Jogo local' no menu.");Application.logMessageReceived+=OnLog;}
+   Ctx.Log("1.6.0 carregado. F8 ou controle em 'Jogo local' no menu.");Application.logMessageReceived+=OnLog;}
   int errs;void OnLog(string m,string st,LogType t){if(t!=LogType.Exception||!Ctx.On||errs>=40)return;errs++;Ctx.Log("ERRO "+"Erro na partida (vez P"+(Ctx.Seat+1)+"): "+m+"\n"+(st.Length>900?st.Substring(0,900):st));}
-  HoleData[] holes;public void Begin(List<Lobby.Entry> list,bool direct,HoleData[] maps){holes=maps;StartCoroutine(Go(list,direct));}
+  bool played;float strayAt;HoleData[] holes;public void Begin(List<Lobby.Entry> list,bool direct,HoleData[] maps){holes=maps;played=false;strayAt=0;StartCoroutine(Go(list,direct));}
   IEnumerator Go(List<Lobby.Entry> list,bool direct){
-   if(direct)Cover.Show(holes);auto=direct;allAt=-1;BotBrain.Level=1;BotBrain.mix=UnityEngine.Random.Range(0,4);Looks.Reset();StartCoroutine(Looks.Load());errs=0;Ctx.Reset();
+   if(direct)Cover.Show(holes);auto=direct;allAt=-1;Stats.Reset();dressed1=null;BotBrain.Level=1;BotBrain.mix=UnityEngine.Random.Range(0,4);Looks.Reset();StartCoroutine(Looks.Load());errs=0;Ctx.Reset();
    for(int i=1;i<9;i++)Ctx.S[i]=null;
    begun=Time.unscaledTime;try{BNetworkManager.UpdateConnectionStatus(true);}catch(Exception e){Ctx.Log("ERRO offline: "+e);}
    LoadingScreen.Show(false);float t=Time.unscaledTime;yield return null;while(LoadingScreen.IsFadingScreenIn&&Time.unscaledTime-t<5)yield return null;
@@ -51,7 +51,7 @@ namespace SbgSeats{
    lobby.Tick(menu&&!started&&!LoadingScreen.IsVisible);
    if(!Ctx.On||!NetworkServer.active)return;
    if(!BNetworkManager.CurrentlyPlayingOffline){Ctx.Log("ERRO "+"sala online: jogo local desligado");End();return;}
-   Ctx.Drain();Ui(p1);Session();Views.Tick();Race.Tick();HudFix.Tick();Final.Tick();Ctx.JumboTick();Summary();
+   Ctx.Drain();Ui(p1);Session();Views.Tick();Race.Tick();HudFix.Tick();Final.Tick();Ctx.JumboTick();Summary();Stats.Tick();DressFirst();Views.Watch();
    for(int i=1;i<9;i++){var s=Ctx.S[i];if(s!=null&&s.Brain!=null)s.Brain.Tick();}
    frames++;if(Time.unscaledTime>nextLog){Report();nextLog=Time.unscaledTime+15;}}
   void Session(){
@@ -63,8 +63,11 @@ namespace SbgSeats{
     if(!s.Conn.identity){if(lp&&NetworkClient.ready&&!BNetworkManager.IsChangingSceneOrShuttingDown&&Time.unscaledTime>tryAt[i]&&!nm.IsOpeningLobby){tryAt[i]=Time.unscaledTime+25;nm.OnServerAddPlayer(s.Conn);}}
     else{tryAt[i]=0;if(s.Info&&s.Info.AsGolfer&&s.Info.AsGolfer.IsInitialized)ready++;Dress(s);}}
    bool range=SingletonBehaviour<DrivingRangeManager>.HasInstance;
+   // o campo de treino so serve de ponte: acabou a partida, volta para a tela de entrada
+   if(!range&&CourseManager.MatchState==MatchState.Ongoing)played=true;if(range&&played&&!Final.On&&!Cover.On&&!LoadingScreen.IsVisible){if(strayAt==0)strayAt=Time.unscaledTime;else if(Time.unscaledTime-strayAt>6){played=false;strayAt=0;Ctx.Log("campo de treino sem classificacao: voltando");Lobby.Again=true;GameManager.ExitToMainMenu(false,true);return;}}else strayAt=0;
    if(auto&&range&&ready==total&&lp&&!LoadingScreen.IsVisible){if(allAt<0)allAt=Time.unscaledTime;else if(Time.unscaledTime-allAt>(Cover.On?.8f:2.5f)){auto=false;try{Ctx.Log("iniciando partida");if(holes!=null&&holes.Length>0&&MatchSetupMenu.RandomCourseData){MatchSetupMenu.RandomCourseData.OverrideHoles(holes);CourseManager.ServerSetCourse(MatchSetupMenu.RandomCourseData);CourseManager.StartCourse();}else SingletonNetworkBehaviour<MatchSetupMenu>.Instance.StartOrCancelMatch();}catch(Exception e){Ctx.Log("ERRO "+"partida automatica: "+e);Cover.Hide();}}}}
-  static void Dress(SeatData s){if(s.Dressed||!Looks.Ready||!s.Info||!s.Info.Cosmetics||!s.Info.Cosmetics.LocalPlayerInitialized)return;var me=GameManager.LocalPlayerInfo;if(!me||!me.Cosmetics.LocalPlayerInitialized)return;s.Dressed=true;Looks.Dress(s);
+  static PlayerInfo dressed1;void DressFirst(){if(!Looks.Full&&CosmeticsUnlocksManager.IsLoaded)StartCoroutine(Looks.Load());var me=GameManager.LocalPlayerInfo;if(!me||me==dressed1||!Looks.Ready||!me.Cosmetics||!me.Cosmetics.LocalPlayerInitialized)return;dressed1=me;Looks.Wear(0,me);}
+  static void Dress(SeatData s){if(s.Dressed||!Looks.Ready||!s.Info||!s.Info.Cosmetics||!s.Info.Cosmetics.LocalPlayerInitialized)return;var me=GameManager.LocalPlayerInfo;if(!me||!me.Cosmetics.LocalPlayerInitialized)return;s.Dressed=true;Looks.Dress(s);if(Looks.Wear(s.Index,s.Info))return;
    try{var sw=s.Info.Cosmetics.Switcher;int c=me.Cosmetics.Switcher.CurrentSkinColorIndex;if(sw.CurrentSkinColorIndex==c){var ok=new List<int>();for(int i=0;i<GameManager.PlayerCosmeticsSettings.skinColors.Length;i++)if(PlayerCosmeticsSwitcher.ValidateSkinColorForTeam(i,Team.None)==i)ok.Add(i);
      if(ok.Count>1){int z=Mathf.Max(0,ok.IndexOf(c));sw.SetSkinColor(ok[(z+s.Index)%ok.Count],Team.None);}}}catch(Exception e){Ctx.Once("cor: "+e.Message);}}
   void Report(){float dt=Time.unscaledTime-fpsAt;string t="cena="+SceneManager.GetActiveScene().name+" estado="+CourseManager.MatchState+" fps="+(frames/Mathf.Max(.1f,dt)).ToString("0")+" bots="+(BotBrain.Cost.Elapsed.TotalMilliseconds/Mathf.Max(1,frames)).ToString("0.0")+"ms ";BotBrain.Cost.Reset();frames=0;fpsAt=Time.unscaledTime;

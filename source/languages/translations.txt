@@ -2,11 +2,11 @@
 #keys
 Loading
 Local game
-A or Enter: stay in the lobby     B or Esc: back to the menu
+A or Enter: play again     B or Esc: back to the menu
 Final standings
 Player 
 Strokes: 
-A or Enter: join     B or Esc: leave     LB/RB or -/+: bots     Y or Tab: change start     Start or F5: play
+A or Enter: join     B or Esc: leave     LB/RB or -/+: bots     Start or F5: play
 Press A
 Duplicate controller ignored. If it is another person, press A again
 Controller
@@ -38,14 +38,26 @@ All areas
 Vote for the area
 \nCloses in 
 Bot (beta)
+X: bot level     D-pad or arrows: change your look
+A or Enter: see the awards     B or Esc: back to the menu
+Awards
+Longest shot
+Most knockouts
+Punching bag
+Lost the most balls
+Item collector
+Longest chip-in
+Fewest strokes
+Auto
+Watching: 
 #fr
 Chargement
 Partie locale
-A ou Entrée : rester dans le salon     B ou Échap : retour au menu
+A ou Entrée : rejouer     B ou Échap : retour au menu
 Classement final
 Joueur 
 Coups : 
-A ou Entrée : rejoindre     B ou Échap : quitter     LB/RB ou -/+ : bots     Y ou Tab : type de départ     Start ou F5 : jouer
+A ou Entrée : rejoindre     B ou Échap : quitter     LB/RB ou -/+ : bots     Start ou F5 : jouer
 Appuyez sur A
 Manette en double ignorée. Si c'est une autre personne, appuyez encore sur A
 Manette
@@ -77,14 +89,26 @@ Toutes les zones
 Votez pour la zone
 \nFin du vote dans 
 Bot (bêta)
+X : niveau des bots     Croix ou flèches : changer de look
+A ou Entrée : voir les prix     B ou Échap : retour au menu
+Prix
+Plus long coup
+Le plus de K.-O.
+Punching-ball
+Le plus de balles perdues
+Collectionneur d'objets
+Plus long coup rentré
+Le moins de coups
+Auto
+Vous regardez : 
 #de
 Lädt
 Lokales Spiel
-A oder Enter: in der Lobby bleiben     B oder Esc: zum Menü
+A oder Enter: noch einmal spielen     B oder Esc: zum Menü
 Endstand
 Spieler 
 Schläge: 
-A oder Enter: beitreten     B oder Esc: verlassen     LB/RB oder -/+: Bots     Y oder Tab: Startart     Start oder F5: spielen
+A oder Enter: beitreten     B oder Esc: verlassen     LB/RB oder -/+: Bots     Start oder F5: spielen
 A drücken
 Doppelter Controller ignoriert. Falls es eine andere Person ist, noch einmal A drücken
 Controller
@@ -116,14 +140,26 @@ Alle Gebiete
 Stimmt über das Gebiet ab
 \nEndet in 
 Bot (Beta)
+X: Bot-Stärke     Steuerkreuz oder Pfeile: Aussehen ändern
+A oder Enter: Auszeichnungen     B oder Esc: zum Menü
+Auszeichnungen
+Weitester Schlag
+Meiste K.o.-Schläge
+Prügelknabe
+Meiste verlorene Bälle
+Item-Sammler
+Weitester Chip-in
+Wenigste Schläge
+Auto
+Zuschauen: 
 #it
 Caricamento
 Partita locale
-A o Invio: resta nella lobby     B o Esc: torna al menu
+A o Invio: gioca ancora     B o Esc: torna al menu
 Classifica finale
 Giocatore 
 Colpi: 
-A o Invio: entra     B o Esc: esci     LB/RB o -/+: bot     Y o Tab: cambia inizio     Start o F5: gioca
+A o Invio: entra     B o Esc: esci     LB/RB o -/+: bot     Start o F5: gioca
 Premi A
 Controller doppio ignorato. Se è un'altra persona, premi di nuovo A
 Controller
@@ -155,14 +191,26 @@ Tutte le aree
 Vota l'area
 \nChiude tra 
 Bot (beta)
+X: livello dei bot     Croce o frecce: cambia aspetto
+A o Invio: vedi i premi     B o Esc: torna al menu
+Premi
+Colpo più lungo
+Più atterramenti
+Sacco da boxe
+Più palle perse
+Collezionista di oggetti
+Buca da più lontano
+Meno colpi
+Auto
+Stai guardando: 
 #es
 Cargando
 Partida local
-A o Enter: seguir en la sala     B o Esc: volver al menú
+A o Enter: jugar otra vez     B o Esc: volver al menú
 Clasificación final
 Jugador 
 Golpes: 
-A o Enter: entrar     B o Esc: salir     LB/RB o -/+: bots     Y o Tab: cambiar inicio     Start o F5: jugar
+A o Enter: entrar     B o Esc: salir     LB/RB o -/+: bots     Start o F5: jugar
 Pulsa A
 Mando repetido ignorado. Si es otra persona, pulsa A otra vez
 Mando
@@ -194,14 +242,26 @@ Todas las zonas
 Vota la zona
 \nCierra en 
 Bot (beta)
+X: nivel de los bots     Cruceta o flechas: cambiar aspecto
+A o Enter: ver los premios     B o Esc: volver al menú
+Premios
+Golpe más largo
+Más derribos
+Saco de boxeo
+Más bolas perdidas
+Coleccionista de objetos
+Hoyo desde más lejos
+Menos golpes
+Auto
+Viendo a: 
 #ja
 ロード中
 ローカルゲーム
-A / Enter: ロビーに残る     B / Esc: メニューに戻る
+A / Enter: もう一度プレイ     B / Esc: メニューに戻る
 最終順位
 プレイヤー 
 打数: 
-A / Enter: 参加     B / Esc: 抜ける     LB/RB、-/+: ボット     Y / Tab: 開始方法     Start / F5: プレイ
+A / Enter: 参加     B / Esc: 抜ける     LB/RB、-/+: ボット     Start / F5: プレイ
 Aを押す
 同じコントローラーを無視しました。別の人なら、もう一度Aを押してください
 コントローラー
@@ -233,14 +293,26 @@ Start: マップに投票
 エリアに投票
 \n締め切りまで 
 ボット (ベータ)
+X: ボットの強さ     十字キー / 矢印キー: 見た目を変更
+A / Enter: 表彰を見る     B / Esc: メニューに戻る
+表彰
+最長ショット
+最多ノックアウト
+サンドバッグ
+ロストボール最多
+アイテムコレクター
+最長チップイン
+最少打数
+自動
+観戦中: 
 #ko
 불러오는 중
 로컬 게임
-A / Enter: 로비에 남기     B / Esc: 메뉴로 돌아가기
+A / Enter: 다시 플레이     B / Esc: 메뉴로 돌아가기
 최종 순위
 플레이어 
 타수: 
-A / Enter: 참가     B / Esc: 나가기     LB/RB, -/+: 봇     Y / Tab: 시작 방식     Start / F5: 플레이
+A / Enter: 참가     B / Esc: 나가기     LB/RB, -/+: 봇     Start / F5: 플레이
 A를 누르세요
 중복된 컨트롤러를 무시했습니다. 다른 사람이라면 A를 다시 누르세요
 컨트롤러
@@ -272,14 +344,26 @@ Start: 맵 투표
 지역에 투표하세요
 \n마감까지 
 봇 (베타)
+X: 봇 난이도     십자키 / 방향키: 외형 변경
+A / Enter: 시상 보기     B / Esc: 메뉴로 돌아가기
+시상
+최장 샷
+최다 녹아웃
+샌드백
+공을 가장 많이 잃음
+아이템 수집가
+최장 칩인
+최소 타수
+자동
+관전 중: 
 #zh-CN
 加载中
 本地游戏
-A / Enter：留在大厅     B / Esc：返回菜单
+A / Enter：再玩一次     B / Esc：返回菜单
 最终排名
 玩家 
 杆数：
-A / Enter：加入     B / Esc：离开     LB/RB、-/+：机器人     Y / Tab：开始方式     Start / F5：开始
+A / Enter：加入     B / Esc：离开     LB/RB、-/+：机器人     Start / F5：开始
 按 A
 已忽略重复的手柄。如果是另一个人，请再按一次 A
 手柄
@@ -311,14 +395,26 @@ Start：投票选择地图
 投票选择区域
 \n剩余 
 机器人（测试版）
+X：机器人难度     方向键：更换外观
+A / Enter：查看奖项     B / Esc：返回菜单
+奖项
+最远一杆
+击倒最多
+人肉沙包
+丢球最多
+道具收藏家
+最远切球进洞
+杆数最少
+自动
+正在观看：
 #zh-TW
 載入中
 本機遊戲
-A / Enter：留在大廳     B / Esc：返回選單
+A / Enter：再玩一次     B / Esc：返回選單
 最終排名
 玩家 
 桿數：
-A / Enter：加入     B / Esc：離開     LB/RB、-/+：機器人     Y / Tab：開始方式     Start / F5：開始
+A / Enter：加入     B / Esc：離開     LB/RB、-/+：機器人     Start / F5：開始
 按 A
 已忽略重複的手把。如果是另一個人，請再按一次 A
 手把
@@ -350,14 +446,26 @@ Start：投票選擇地圖
 投票選擇區域
 \n剩餘 
 機器人（測試版）
+X：機器人難度     方向鍵：更換外觀
+A / Enter：查看獎項     B / Esc：返回選單
+獎項
+最遠一桿
+擊倒最多
+人肉沙包
+丟球最多
+道具收藏家
+最遠切球進洞
+桿數最少
+自動
+正在觀看：
 #ru
 Загрузка
 Локальная игра
-A или Enter: остаться в лобби     B или Esc: в меню
+A или Enter: играть ещё     B или Esc: в меню
 Итоговая таблица
 Игрок 
 Удары: 
-A или Enter: войти     B или Esc: выйти     LB/RB или -/+: боты     Y или Tab: вид старта     Start или F5: играть
+A или Enter: войти     B или Esc: выйти     LB/RB или -/+: боты     Start или F5: играть
 Нажмите A
 Повторный геймпад пропущен. Если это другой человек, нажмите A ещё раз
 Геймпад
@@ -389,14 +497,26 @@ Start: голосование за карты
 Голосуйте за зону
 \nОсталось 
 Бот (бета)
+X: уровень ботов     Крестовина или стрелки: сменить облик
+A или Enter: награды     B или Esc: в меню
+Награды
+Самый дальний удар
+Больше всех нокаутов
+Боксёрская груша
+Больше всех потерял мячей
+Собиратель предметов
+Самый дальний чип-ин
+Меньше всех ударов
+Авто
+Вы смотрите: 
 #uk
 Завантаження
 Локальна гра
-A або Enter: лишитися в лобі     B або Esc: до меню
+A або Enter: грати ще     B або Esc: до меню
 Підсумкова таблиця
 Гравець 
 Удари: 
-A або Enter: увійти     B або Esc: вийти     LB/RB або -/+: боти     Y або Tab: вид старту     Start або F5: грати
+A або Enter: увійти     B або Esc: вийти     LB/RB або -/+: боти     Start або F5: грати
 Натисніть A
 Повторний геймпад пропущено. Якщо це інша людина, натисніть A ще раз
 Геймпад
@@ -428,14 +548,26 @@ Start: голосування за карти
 Голосуйте за зону
 \nЗалишилося 
 Бот (бета)
+X: рівень ботів     Хрестовина або стрілки: змінити вигляд
+A або Enter: нагороди     B або Esc: до меню
+Нагороди
+Найдальший удар
+Найбільше нокаутів
+Боксерська груша
+Найбільше втрачених м'ячів
+Збирач предметів
+Найдальший чип-ін
+Найменше ударів
+Авто
+Ви дивитеся: 
 #pl
 Ładowanie
 Gra lokalna
-A lub Enter: zostań w poczekalni     B lub Esc: powrót do menu
+A lub Enter: zagraj ponownie     B lub Esc: powrót do menu
 Klasyfikacja końcowa
 Gracz 
 Uderzenia: 
-A lub Enter: dołącz     B lub Esc: wyjdź     LB/RB lub -/+: boty     Y lub Tab: rodzaj startu     Start lub F5: graj
+A lub Enter: dołącz     B lub Esc: wyjdź     LB/RB lub -/+: boty     Start lub F5: graj
 Naciśnij A
 Pominięto powtórzony kontroler. Jeśli to inna osoba, naciśnij A jeszcze raz
 Kontroler
@@ -467,14 +599,26 @@ Wszystkie obszary
 Głosuj na obszar
 \nKoniec za 
 Bot (beta)
+X: poziom botów     Krzyżak lub strzałki: zmiana wyglądu
+A lub Enter: nagrody     B lub Esc: powrót do menu
+Nagrody
+Najdłuższe uderzenie
+Najwięcej nokautów
+Worek treningowy
+Najwięcej zgubionych piłek
+Kolekcjoner przedmiotów
+Najdłuższy chip-in
+Najmniej uderzeń
+Auto
+Oglądasz: 
 #tr
 Yükleniyor
 Yerel oyun
-A veya Enter: lobide kal     B veya Esc: menüye dön
+A veya Enter: tekrar oyna     B veya Esc: menüye dön
 Son sıralama
 Oyuncu 
 Vuruş: 
-A veya Enter: katıl     B veya Esc: ayrıl     LB/RB veya -/+: botlar     Y veya Tab: başlangıç türü     Start veya F5: oyna
+A veya Enter: katıl     B veya Esc: ayrıl     LB/RB veya -/+: botlar     Start veya F5: oyna
 A'ya bas
 Yinelenen oyun kolu yok sayıldı. Başka biriyse A'ya tekrar bas
 Oyun kolu
@@ -506,14 +650,26 @@ Tüm bölgeler
 Bölge için oy ver
 \nKalan süre: 
 Bot (beta)
+X: bot seviyesi     Yön tuşları: görünümü değiştir
+A veya Enter: ödülleri gör     B veya Esc: menüye dön
+Ödüller
+En uzun vuruş
+En çok nakavt
+Kum torbası
+En çok top kaybeden
+Eşya koleksiyoncusu
+En uzak chip-in
+En az vuruş
+Otomatik
+İzlenen: 
 #id
 Memuat
 Permainan lokal
-A atau Enter: tetap di lobi     B atau Esc: kembali ke menu
+A atau Enter: main lagi     B atau Esc: kembali ke menu
 Peringkat akhir
 Pemain 
 Pukulan: 
-A atau Enter: gabung     B atau Esc: keluar     LB/RB atau -/+: bot     Y atau Tab: jenis awal     Start atau F5: main
+A atau Enter: gabung     B atau Esc: keluar     LB/RB atau -/+: bot     Start atau F5: main
 Tekan A
 Kontroler ganda diabaikan. Jika itu orang lain, tekan A lagi
 Kontroler
@@ -545,14 +701,26 @@ Semua area
 Pilih area
 \nDitutup dalam 
 Bot (beta)
+X: level bot     D-pad atau panah: ganti penampilan
+A atau Enter: lihat penghargaan     B atau Esc: kembali ke menu
+Penghargaan
+Pukulan terjauh
+KO terbanyak
+Samsak tinju
+Paling banyak kehilangan bola
+Kolektor item
+Chip-in terjauh
+Pukulan paling sedikit
+Otomatis
+Menonton: 
 #ms
 Memuatkan
 Permainan setempat
-A atau Enter: kekal di lobi     B atau Esc: kembali ke menu
+A atau Enter: main semula     B atau Esc: kembali ke menu
 Kedudukan akhir
 Pemain 
 Pukulan: 
-A atau Enter: sertai     B atau Esc: keluar     LB/RB atau -/+: bot     Y atau Tab: jenis mula     Start atau F5: main
+A atau Enter: sertai     B atau Esc: keluar     LB/RB atau -/+: bot     Start atau F5: main
 Tekan A
 Alat kawalan berganda diabaikan. Jika orang lain, tekan A sekali lagi
 Alat kawalan
@@ -584,14 +752,26 @@ Semua kawasan
 Undi kawasan
 \nTamat dalam 
 Bot (beta)
+X: tahap bot     D-pad atau anak panah: tukar rupa
+A atau Enter: lihat anugerah     B atau Esc: kembali ke menu
+Anugerah
+Pukulan terjauh
+KO terbanyak
+Beg tinju
+Paling banyak hilang bola
+Pengumpul item
+Chip-in terjauh
+Pukulan paling sedikit
+Auto
+Menonton: 
 #vi
 Đang tải
 Chơi cục bộ
-A hoặc Enter: ở lại sảnh     B hoặc Esc: về menu
+A hoặc Enter: chơi lại     B hoặc Esc: về menu
 Xếp hạng chung cuộc
 Người chơi 
 Số gậy: 
-A hoặc Enter: vào     B hoặc Esc: ra     LB/RB hoặc -/+: bot     Y hoặc Tab: kiểu bắt đầu     Start hoặc F5: chơi
+A hoặc Enter: vào     B hoặc Esc: ra     LB/RB hoặc -/+: bot     Start hoặc F5: chơi
 Nhấn A
 Đã bỏ qua tay cầm trùng. Nếu là người khác, hãy nhấn A lần nữa
 Tay cầm
@@ -623,14 +803,26 @@ Tất cả khu vực
 Bỏ phiếu chọn khu vực
 \nKết thúc sau 
 Bot (beta)
+X: độ khó của bot     D-pad hoặc phím mũi tên: đổi ngoại hình
+A hoặc Enter: xem giải thưởng     B hoặc Esc: về menu
+Giải thưởng
+Cú đánh xa nhất
+Hạ gục nhiều nhất
+Bao cát
+Mất bóng nhiều nhất
+Nhà sưu tầm vật phẩm
+Chip-in xa nhất
+Ít gậy nhất
+Tự động
+Đang xem: 
 #th
 กำลังโหลด
 เกมในเครื่อง
-A หรือ Enter: อยู่ในล็อบบี้     B หรือ Esc: กลับเมนู
+A หรือ Enter: เล่นอีกครั้ง     B หรือ Esc: กลับเมนู
 อันดับสุดท้าย
 ผู้เล่น 
 จำนวนตี: 
-A หรือ Enter: เข้าร่วม     B หรือ Esc: ออก     LB/RB หรือ -/+: บอท     Y หรือ Tab: วิธีเริ่ม     Start หรือ F5: เล่น
+A หรือ Enter: เข้าร่วม     B หรือ Esc: ออก     LB/RB หรือ -/+: บอท     Start หรือ F5: เล่น
 กด A
 ข้ามจอยที่ซ้ำกัน ถ้าเป็นคนอื่น ให้กด A อีกครั้ง
 จอย
@@ -662,3 +854,15 @@ Start: โหวตแผนที่
 โหวตพื้นที่
 \nปิดใน 
 บอท (เบต้า)
+X: ระดับบอท     D-pad หรือลูกศร: เปลี่ยนรูปลักษณ์
+A หรือ Enter: ดูรางวัล     B หรือ Esc: กลับเมนู
+รางวัล
+ตีไกลที่สุด
+น็อกมากที่สุด
+กระสอบทราย
+เสียลูกมากที่สุด
+นักสะสมไอเทม
+ชิปลงหลุมไกลที่สุด
+ตีน้อยที่สุด
+อัตโนมัติ
+กำลังดู: 
